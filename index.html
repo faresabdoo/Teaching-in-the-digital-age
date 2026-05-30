@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>البوابة الرئيسية | التدريس في العصر الرقمي - FaresWebCode</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        fwc: {
+                            dark: '#0a0a0a',
+                            darker: '#050505',
+                            card: '#111111',
+                            cyan: '#00e5ff',
+                            cyanDim: '#00b8cc',
+                            text: '#f0f0f0',
+                            muted: '#888888',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #f0f0f0;
+            -webkit-tap-highlight-color: transparent;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 229, 255, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 229, 255, 0.05), transparent 25%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #00e5ff; border-radius: 10px; }
+
+        /* Glass Header */
+        .glass-header {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        /* Card Hover Effects */
+        .chapter-card {
+            background: #111111;
+            border: 1px solid rgba(0, 229, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chapter-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(0, 229, 255, 0.1), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.5s;
+        }
+
+        .chapter-card:hover {
+            transform: translateY(-5px);
+            border-color: #00e5ff;
+            box-shadow: 0 10px 30px rgba(0, 229, 255, 0.15);
+        }
+
+        .chapter-card:hover::before {
+            left: 200%;
+        }
+
+        .chapter-card:hover .chapter-icon {
+            transform: scale(1.1) rotate(5deg);
+            color: #00e5ff;
+        }
+
+        .chapter-icon {
+            transition: all 0.3s ease;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        /* Staggered animation delays */
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+        .delay-6 { animation-delay: 0.6s; }
+        .delay-7 { animation-delay: 0.7s; }
+
+        .logo-text {
+            background: linear-gradient(to right, #00e5ff, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .fwc-badge {
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid #00e5ff;
+            color: #00e5ff;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-fwc-cyan selection:text-fwc-dark">
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-header px-4 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 border-2 border-fwc-cyan rounded-lg flex items-center justify-center font-space font-bold text-fwc-cyan bg-fwc-darker shadow-[0_0_10px_rgba(0,229,255,0.3)]">
+                    &lt;/&gt;
+                </div>
+                <div>
+                    <h1 class="font-space font-black text-xl logo-text tracking-wider">FaresWebCode</h1>
+                    <p class="text-[10px] text-fwc-cyan font-bold tracking-widest uppercase">Education Platform</p>
+                </div>
+            </div>
+            <div class="fwc-badge px-3 py-1 rounded-full text-xs font-space font-bold tracking-widest flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-fwc-cyan animate-pulse"></span>
+                2026 EDITION
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-28 pb-16 px-4 md:px-8 max-w-6xl mx-auto w-full">
+        
+        <!-- Hero Section -->
+        <div class="text-center mb-16 animate-fade-in">
+            <h2 class="text-fwc-cyan font-bold mb-3 tracking-widest text-sm md:text-base"><i class="fa-solid fa-graduation-cap"></i> المنهج التفاعلي الشامل</h2>
+            <h1 class="text-4xl md:text-6xl font-black mb-6 text-white leading-tight">
+                التدريس في <span class="logo-text">العصر الرقمي</span>
+            </h1>
+            <p class="text-fwc-muted max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+                مرحباً بك في منصة التعلم التفاعلية لعام 2026. اختر الفصل الدراسي لتبدأ رحلتك الغامرة، حيث يتحول كل درس إلى تجربة بصرية وتطبيقية صُممت خصيصاً لترسيخ المعلومات في ذاكرتك للأبد.
+            </p>
+        </div>
+
+        <!-- Chapters Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Chapter 1 -->
+            <a href="edugamified_chapter1_html.html" class="chapter-card rounded-2xl p-6 block animate-fade-in delay-1">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-fwc-darker border border-fwc-cyan/30 flex items-center justify-center chapter-icon text-fwc-muted text-xl shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <span class="text-5xl font-space font-black text-fwc-cyan/10">01</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">التغيير الجذري في التعليم</h3>
+                <p class="text-sm text-fwc-muted leading-relaxed line-clamp-2">
+                    التحولات الهيكلية، مجتمع المعرفة، والمهارات الحيوية المطلوبة في العصر الرقمي.
+                </p>
+                <div class="mt-4 flex items-center text-fwc-cyan text-xs font-bold gap-2">
+                    <span>بدء الرحلة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <!-- Chapter 2 -->
+            <a href="edugamified_chapter2_html.html" class="chapter-card rounded-2xl p-6 block animate-fade-in delay-2">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-fwc-darker border border-fwc-cyan/30 flex items-center justify-center chapter-icon text-fwc-muted text-xl shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <span class="text-5xl font-space font-black text-fwc-cyan/10">02</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">طبيعة المعرفة وتأثيرها</h3>
+                <p class="text-sm text-fwc-muted leading-relaxed line-clamp-2">
+                    البوصلة الفلسفية للتدريس: الإبستمولوجيا والنظريات الأربع (الموضوعية، السلوكية، المعرفية، البنائية، الاتصالية).
+                </p>
+                <div class="mt-4 flex items-center text-fwc-cyan text-xs font-bold gap-2">
+                    <span>بدء الرحلة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <!-- Chapter 3 -->
+            <a href="edugamified_chapter3_html.html" class="chapter-card rounded-2xl p-6 block animate-fade-in delay-3">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-fwc-darker border border-fwc-cyan/30 flex items-center justify-center chapter-icon text-fwc-muted text-xl shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                        <i class="fa-solid fa-city"></i>
+                    </div>
+                    <span class="text-5xl font-space font-black text-fwc-cyan/10">03</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">طرق التدريس في الحرم الجامعي</h3>
+                <p class="text-sm text-fwc-muted leading-relaxed line-clamp-2">
+                    منظورات برات الخمسة، المحاضرات التلقينية، الندوات، والتعلم القائم على المشكلات (PBL).
+                </p>
+                <div class="mt-4 flex items-center text-fwc-cyan text-xs font-bold gap-2">
+                    <span>بدء الرحلة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <!-- Chapter 4 -->
+            <a href="edugamified_chapter4_commandcenter_html.html" class="chapter-card rounded-2xl p-6 block animate-fade-in delay-4">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-fwc-darker border border-fwc-cyan/30 flex items-center justify-center chapter-icon text-fwc-muted text-xl shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <span class="text-5xl font-space font-black text-fwc-cyan/10">04</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">تصميم التعليم عبر الإنترنت</h3>
+                <p class="text-sm text-fwc-muted leading-relaxed line-clamp-2">
+                    مركز القيادة الرقمي: نماذج ADDIE، OCL، التعلم القائم على الكفايات، والتصميم الرشيق Agile.
+                </p>
+                <div class="mt-4 flex items-center text-fwc-cyan text-xs font-bold gap-2">
+                    <span>بدء الرحلة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <!-- Chapter 5 -->
+            <a href="edugamified_chapter5_courtroom_html.html" class="chapter-card rounded-2xl p-6 block animate-fade-in delay-5">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-fwc-darker border border-fwc-cyan/30 flex items-center justify-center chapter-icon text-fwc-muted text-xl shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                        <i class="fa-solid fa-gavel"></i>
+                    </div>
+                    <span class="text-5xl font-space font-black text-fwc-cyan/10">05</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">المقررات المفتوحة MOOCs</h3>
+                <p class="text-sm text-fwc-muted leading-relaxed line-clamp-2">
+                    المحكمة العالمية للتعليم: الفرق بين xMOOC و cMOOC، والنماذج الهجينة SPOC و bMOOC.
+                </p>
+                <div class="mt-4 flex items-center text-fwc-cyan text-xs font-bold gap-2">
+                    <span>بدء الرحلة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <!-- Chapter 6 -->
+            <a href="edugamified_chapter6_commandcenter_html.html" class="chapter-card rounded-2xl p-6 block animate-fade-in delay-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-fwc-darker border border-fwc-cyan/30 flex items-center justify-center chapter-icon text-fwc-muted text-xl shadow-[0_0_15px_rgba(0,229,255,0.1)]">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                    </div>
+                    <span class="text-5xl font-space font-black text-fwc-cyan/10">06</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">فهم التكنولوجيا والوسائط</h3>
+                <p class="text-sm text-fwc-muted leading-relaxed line-clamp-2">
+                    وكالة الفضاء التعليمية: الفرق بين التكنولوجيا والوسيط، وسائط البث والتواصل، وغنى الوسائط.
+                </p>
+                <div class="mt-4 flex items-center text-fwc-cyan text-xs font-bold gap-2">
+                    <span>بدء الرحلة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </a>
+
+            <!-- Chapter 11 -->
+            <a href="edugamified_chapter11_architect_html.html" class="chapter-card rounded-2xl p-6 block animate-fade-in delay-7 lg:col-start-2">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-12 h-12 rounded-xl bg-fwc-darker border border-fwc-cyan/30 flex items-center justify-center chapter-icon text-fwc-cyan text-xl shadow-[0_0_15px_rgba(0,229,255,0.3)]">
+                        <i class="fa-solid fa-hard-hat"></i>
+                    </div>
+                    <span class="text-5xl font-space font-black text-fwc-cyan/20">11</span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">ضمان جودة التدريس</h3>
+                <p class="text-sm text-fwc-muted leading-relaxed line-clamp-2">
+                    أكاديمية المهندس التعليمي: الخطوات التسع لبناء مقرر رقمي مثالي يضمن نجاح الطلاب.
+                </p>
+                <div class="mt-4 flex items-center text-fwc-cyan text-xs font-bold gap-2">
+                    <span>بدء الرحلة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-fwc-cyan/20 bg-[#0a0a0a] py-6 text-center">
+        <p class="text-fwc-muted text-sm font-medium">
+            جميع الحقوق محفوظة &copy; <span class="font-space font-bold text-white">2026</span> - تم التطوير بواسطة <span class="text-fwc-cyan font-bold font-space">FaresWebCode</span>
+        </p>
+        <p class="text-[10px] text-fwc-muted/50 mt-2">The Ultimate Interactive Learning Experience</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مركز القيادة - الفصل الرابع (جامعة المستقبل)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        cmd: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        tech: {
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            indigo: '#6366f1',
+                            purple: '#a855f7',
+                            orange: '#f97316',
+                            red: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 90px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px;}
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #06b6d4; border-radius: 10px; }
+        
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: popIn 0.4s ease-out forwards; }
+
+        @keyframes floatUpText { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-50px) scale(1.3); } }
+        .xp-popup {
+            position: fixed; color: #06b6d4; font-weight: 900; font-size: 1.3rem; pointer-events: none; z-index: 9999;
+            animation: floatUpText 1.2s ease-out forwards; text-shadow: 0 2px 4px rgba(255,255,255,1);
+        }
+
+        .nav-item.active { color: #06b6d4; transform: translateY(-4px); }
+        .nav-item.active::after {
+            content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; background: #06b6d4; border-radius: 50%;
+        }
+
+        .control-room {
+            background: #ffffff; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border-radius: 16px; position: relative; overflow: hidden; border: 1px solid #e2e8f0; border-right: 6px solid #06b6d4;
+        }
+        
+        .table-wrapper { overflow-x: auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .comparison-table th { background: #0c4a6e; color: #ffffff; font-weight: 800; white-space: nowrap; }
+        .comparison-table td { border-bottom: 1px solid #e2e8f0; min-width: 150px; vertical-align: top;}
+        .comparison-table tr:hover td { background: #f0f9ff; }
+
+        .perspective { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        
+        .tech-bg { background: radial-gradient(circle at top right, #0c4a6e, #075985); color: white; }
+        .dr-question-glow { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); animation: pulse-red 2s infinite; }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); } 50% { box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); } 100% { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); } }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-cyan-900">
+
+    <!-- Gamification Header -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-header px-4 py-3 flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-tech-blue to-tech-cyan flex items-center justify-center text-white shadow-lg font-space font-bold text-lg border-2 border-white">
+                L<span id="userLevel">1</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-800 text-sm leading-tight">مركز قيادة التعليم الرقمي</h1>
+                <div class="w-24 h-2 bg-slate-200 rounded-full mt-1 overflow-hidden">
+                    <div id="xpBar" class="h-full bg-tech-cyan transition-all duration-500 w-0"></div>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm cursor-pointer" onclick="addXP(5, 'تفقد الأنظمة')">
+            <i class="fa-solid fa-microchip text-tech-cyan"></i>
+            <span id="userXP" class="font-bold text-slate-800 text-sm font-space">0 XP</span>
+        </div>
+    </header>
+
+    <main class="pt-20 px-4 md:px-8 max-w-4xl mx-auto min-h-screen">
+
+        <!-- ==================== TAB 1: THE COMMAND CENTER ==================== -->
+        <section id="tab-journey" class="view-section active">
+            
+            <div class="text-center mb-10 mt-6">
+                <span class="inline-block px-4 py-1 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs mb-3 tracking-wider"><i class="fa-solid fa-satellite-dish"></i> تسجيل الدخول للنظام</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-4 leading-tight">الفصل 4: تصميم التعليم عبر الإنترنت</h2>
+                <div class="bg-cmd-900 text-white p-4 rounded-xl shadow-lg border-b-4 border-tech-cyan">
+                    <p class="font-bold text-sm mb-1 text-cyan-300">السؤال المحوري للمركز:</p>
+                    <p class="text-lg">"إذا كُلّفت اليوم ببناء جامعة رقمية عالمية، فما نموذج التصميم التعليمي الذي ستختاره؟"</p>
+                </div>
+            </div>
+
+            <!-- Opening Scene -->
+            <div class="control-room p-6 mb-10 tech-bg border-none">
+                <h3 class="text-xl font-bold mb-3 flex items-center gap-2 text-cyan-300">
+                    <i class="fa-solid fa-fire-flame-curved text-orange-400"></i> المشهد الافتتاحي: الحريق الكبير
+                </h3>
+                <p class="text-slate-200 text-sm leading-relaxed italic mb-4">
+                    "تخيل أن جامعة كاملة احترقت. اختفت المباني، اختفت القاعات والفصول... لكن الإنترنت ما زال موجوداً. كيف ستبني الجامعة من جديد؟ هل ستبنيها كنسخة كربونية من الماضي، أم ستصمم بيئة جديدة كلياً؟"
+                </p>
+                <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-600 text-xs">
+                    <strong class="text-cyan-400 block mb-1">4.1 الفلسفة الكامنة (المهندس المعماري 🏗️)</strong>
+                    <p>المعلم هنا ليس مستخدماً للتكنولوجيا، بل <strong>مهندس معماري</strong>. لا يسأل "ما التكنولوجيا؟" بل "كيف أصمم تجربة التعلم؟" مستغلاً <strong>القدرات (Affordances)</strong> التقنية لتحقيق مخرجات لا تتم بالقاعة.</p>
+                    <div class="mt-2 text-center text-white font-bold bg-blue-600/50 rounded py-1">👨‍💻 مصمم تعلم ≠ 👨‍🏫 ناقل معلومات</div>
+                </div>
+            </div>
+
+            <!-- Old Wine in New Bottles -->
+            <div class="control-room p-6 mb-10 border-tech-purple">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🍷</span> 4.2 خمر قديمة في زجاجات جديدة
+                </h3>
+                <p class="text-sm text-slate-600 mb-5">محاكاة الفصل الدراسي نصاً عبر الإنترنت ليست ابتكاراً.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 text-xs">
+                    <div class="bg-purple-50 p-3 rounded-xl border border-purple-200 text-center" onclick="addXP(2, 'فحص النظام')">
+                        <i class="fa-solid fa-video text-3xl text-purple-500 mb-2"></i>
+                        <h4 class="font-bold text-slate-800 mb-1">تسجيل المحاضرات</h4>
+                        <p class="text-slate-600 mb-2">تسجيل ورفع. مفيد للمراجعة ولكنه ليس ابتكاراً.</p>
+                        <span class="bg-purple-200 text-purple-800 px-2 py-1 rounded font-bold text-[10px]">Recording</span>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 text-center" onclick="addXP(2, 'فحص النظام')">
+                        <i class="fa-solid fa-house-laptop text-3xl text-indigo-500 mb-2"></i>
+                        <h4 class="font-bold text-slate-800 mb-1">الفصل المقلوب</h4>
+                        <p class="text-slate-600 mb-2">شاهد بالمنزل، ناقش بالجامعة. المحاضرة ما زالت في المركز.</p>
+                        <span class="bg-indigo-200 text-indigo-800 px-2 py-1 rounded font-bold text-[10px]">Watch First</span>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-xl border border-blue-200 text-center" onclick="addXP(2, 'فحص النظام')">
+                        <i class="fa-solid fa-database text-3xl text-blue-500 mb-2"></i>
+                        <h4 class="font-bold text-slate-800 mb-1">أنظمة LMS</h4>
+                        <p class="text-slate-600 mb-2">مستودع رقمي (وحدات، نصوص، اختبار). نسخة رقمية للتقليدي.</p>
+                        <span class="bg-blue-200 text-blue-800 px-2 py-1 rounded font-bold text-[10px]">Digital Classroom</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-4" data-section="1">
+                    <p class="text-xs text-tech-cyan font-bold mb-3"><i class="fa-solid fa-bolt"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-1"></div>
+                </div>
+            </div>
+
+            <!-- ADDIE -->
+            <div class="control-room p-6 mb-10 border-tech-blue">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🏭</span> 4.3 نموذج ADDIE (المصنع الصارم)
+                </h3>
+                
+                <div class="flex flex-col md:flex-row gap-4 items-start mb-5">
+                    <div class="flex-1 text-sm text-slate-700">
+                        <p class="mb-2"><strong>الجذور:</strong> الحرب العالمية الثانية والتدريب العسكري (المعيار الذهبي للجامعات المفتوحة).</p>
+                        <p class="mb-2"><strong>الفكرة:</strong> كل شيء مخطط مسبقاً بدقة كخط إنتاج مصنع.</p>
+                        <div class="flex gap-2 font-bold text-tech-blue text-xs mt-3 flex-wrap">
+                            <span class="bg-blue-100 px-2 py-1 rounded border border-blue-200">Analysis (تحليل)</span> ➜
+                            <span class="bg-blue-100 px-2 py-1 rounded border border-blue-200">Design (تصميم)</span> ➜
+                            <span class="bg-blue-100 px-2 py-1 rounded border border-blue-200">Development (تطوير)</span> ➜
+                            <span class="bg-blue-100 px-2 py-1 rounded border border-blue-200">Implementation (تنفيذ)</span> ➜
+                            <span class="bg-blue-100 px-2 py-1 rounded border border-blue-200">Evaluation (تقييم)</span>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/3 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+                        <strong class="text-green-600 block"><i class="fa-solid fa-check"></i> المزايا:</strong>
+                        أهداف واضحة، تنظيم دقيق، جودة عالية جداً.
+                        <strong class="text-red-600 block mt-2"><i class="fa-solid fa-xmark"></i> العيوب:</strong>
+                        بطيء (🐢)، صلب جداً (🧱)، لا يناسب البيئات سريعة التغير.
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4" data-section="2">
+                    <p class="text-xs text-tech-cyan font-bold mb-3"><i class="fa-solid fa-bolt"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-2"></div>
+                </div>
+            </div>
+
+            <!-- OCL -->
+            <div class="control-room p-6 mb-10 border-tech-indigo">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🌍</span> 4.4 التعلم التعاوني OCL (غرفة العصف الذهني)
+                </h3>
+                
+                <p class="text-sm text-slate-700 mb-4"><strong>المؤسس:</strong> "ليندا هاراسيم" 👩‍🏫. <strong>الفكرة:</strong> المناقشة ليست إضافة، بل هي قلب التعلم. المعرفة تُبنى بالحوار.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-bold text-center mb-5">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                        <i class="fa-solid fa-lightbulb text-indigo-500 text-xl mb-1"></i><br>1. توليد الأفكار<br><span class="font-normal text-[10px] text-slate-500">Brainstorming (عصف ذهني)</span>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                        <i class="fa-solid fa-folder-tree text-indigo-500 text-xl mb-1"></i><br>2. تنظيم الأفكار<br><span class="font-normal text-[10px] text-slate-500">Categorizing (تصنيف)</span>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3">
+                        <i class="fa-solid fa-bullseye text-indigo-500 text-xl mb-1"></i><br>3. التقارب الفكري<br><span class="font-normal text-[10px] text-slate-500">Consensus (استقرار على حل)</span>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 text-blue-800 p-2 rounded text-xs border border-blue-200"><strong>دور المعلم:</strong> 🧭 ميسر، وحارس للمعايير الأكاديمية (يمثل مجتمع التخصص).</div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-4" data-section="3">
+                    <p class="text-xs text-tech-cyan font-bold mb-3"><i class="fa-solid fa-bolt"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-3"></div>
+                </div>
+            </div>
+
+            <!-- CBL -->
+            <div class="control-room p-6 mb-10 border-tech-orange">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🎮</span> 4.5 الكفايات CBL (لعبة الفيديو)
+                </h3>
+                
+                <p class="text-sm text-slate-700 mb-3"><strong>الفلسفة:</strong> أتقن أولاً، ثم انتقل للمستوى التالي (Mastery Before Progress). مثل لعبة الفيديو.</p>
+                <div class="bg-orange-50 p-3 rounded-lg border border-orange-200 mb-4 text-sm">
+                    <strong>الجامعة النموذجية:</strong> Western Governors University (يستخدمون "موجهين" Mentors بدل الأساتذة).
+                </div>
+                
+                <div class="flex flex-wrap gap-3 mb-4">
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold border border-slate-200">📁 محافظ (Portfolios)</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold border border-slate-200">📝 مشاريع (Projects)</span>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-bold border border-slate-200">📷 تعرف على الوجه للرقابة</span>
+                </div>
+                
+                <div class="text-xs text-slate-600 bg-white p-2 border border-slate-100 rounded">
+                    <span class="text-green-600 font-bold">✅ المزايا:</span> ممتاز للتدريب المهني. | <span class="text-red-600 font-bold">❌ العيوب:</span> أقل فعالية مع التفكير المجرد العميق.
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-4" data-section="4">
+                    <p class="text-xs text-tech-cyan font-bold mb-3"><i class="fa-solid fa-bolt"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-4"></div>
+                </div>
+            </div>
+
+            <!-- CoP & SECRET MOOCs DR QUESTION -->
+            <div class="control-room p-6 mb-10 border-tech-red relative">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🌐</span> 4.6 مجتمعات الممارسة (CoP)
+                </h3>
+                <p class="text-sm text-slate-700 mb-3"><strong>المشهد:</strong> نادي عالمي. "وينغر" يعرفها: مجموعة تتشارك شغفاً وتتعلم عبر التفاعل المستمر.</p>
+                <p class="text-xs font-bold text-slate-800 mb-2">مبادئ التصميم: 🚪 افتح الحوار | 📊 اسمح بمستويات مشاركة | 🌱 دع المجتمع يتطور.</p>
+                
+                <!-- THE PROFESSOR'S QUESTION - CRITICAL -->
+                <div class="mt-6 border-l-4 border-red-500 bg-red-50 p-5 rounded-r-lg dr-question-glow">
+                    <h4 class="text-red-700 font-black text-lg mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i> ملف سري: إجابة سؤال الدكتور (أنواع الـ MOOCs)
+                    </h4>
+                    <p class="text-sm text-red-900 mb-3 font-bold">"تكلم عن أنواع الـ MOOCs (المقررات الجماعية المفتوحة)"</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-white p-3 rounded border border-red-200 shadow-sm">
+                            <strong class="text-red-700 text-sm block mb-1">1. xMOOCs (التقليدية/الامتدادية)</strong>
+                            <ul class="list-disc list-inside space-y-1 text-slate-700 mt-2">
+                                <li><strong>الفلسفة:</strong> موضوعية / سلوكية / معرفية.</li>
+                                <li><strong>التصميم:</strong> تشبه المحاضرة الجامعية (فيديو + اختبارات آلية).</li>
+                                <li><strong>المركز:</strong> المعلم والمنصة هما مركز المعرفة.</li>
+                                <li><strong>أمثلة:</strong> Coursera, edX.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-red-200 shadow-sm">
+                            <strong class="text-blue-700 text-sm block mb-1">2. cMOOCs (الاتصالية/الشبكية)</strong>
+                            <ul class="list-disc list-inside space-y-1 text-slate-700 mt-2">
+                                <li><strong>الفلسفة:</strong> الاتصالية (Connectivism).</li>
+                                <li><strong>التصميم:</strong> تعتمد على "مجتمعات الممارسة" (CoP). مجتمع حي يشارك ويبني المعرفة.</li>
+                                <li><strong>المركز:</strong> شبكة الطلاب هي المركز (المعرفة لا تُنقل بل تُبنى في الشبكة).</li>
+                                <li><strong>الهدف:</strong> بناء مجتمع تعلم اجتماعي مستمر.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-6" data-section="5">
+                    <p class="text-xs text-tech-cyan font-bold mb-3"><i class="fa-solid fa-bolt"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-5"></div>
+                </div>
+            </div>
+
+            <!-- Agile -->
+            <div class="control-room p-6 mb-10 border-tech-cyan">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🎷</span> 4.7 التصميم الرشيق (Agile)
+                </h3>
+                
+                <div class="flex items-center justify-between bg-slate-900 text-white p-3 rounded-lg mb-4 text-sm font-bold">
+                    <span>🏭 مصنع (ADDIE) - أوركسترا بنوتة ثابتة</span>
+                    <span class="text-yellow-400">VS</span>
+                    <span>🎷 جاز (Agile) - فرقة ترتجل وتتكيف</span>
+                </div>
+                
+                <p class="text-sm text-slate-700 mb-3">الاستجابة لعالم <strong>VUCA</strong> (التقلب 🌪️، عدم اليقين ❓، التعقيد 🕸️، الغموض 🌫️). المحتوى يتغير أثناء التنفيذ.</p>
+                <div class="text-xs font-bold text-cyan-800 bg-cyan-50 p-2 rounded">
+                    الأهداف: 🧠 إدارة المعرفة | 💡 الابتكار | 🌐 الثقافة الرقمية
+                </div>
+            </div>
+
+            <!-- Decision Matrix -->
+            <div class="control-room p-6 mb-10 border-slate-800">
+                <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🎛️</span> 4.8 مصفوفة اتخاذ القرار (لوحة الطيار)
+                </h3>
+                <p class="text-sm text-slate-600 mb-4">لاختيار النموذج الأنسب، استخدم الأزرار الخمسة:</p>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <span class="bg-slate-100 text-slate-800 px-3 py-2 rounded-lg border border-slate-300">1️⃣ الأساس الإبستمولوجي</span>
+                    <span class="bg-slate-100 text-slate-800 px-3 py-2 rounded-lg border border-slate-300">2️⃣ المخرجات المنشودة</span>
+                    <span class="bg-slate-100 text-slate-800 px-3 py-2 rounded-lg border border-slate-300">3️⃣ الجودة الأكاديمية</span>
+                    <span class="bg-slate-100 text-slate-800 px-3 py-2 rounded-lg border border-slate-300">4️⃣ المرونة</span>
+                    <span class="bg-slate-100 text-slate-800 px-3 py-2 rounded-lg border border-slate-300">5️⃣ التكلفة والجهد</span>
+                </div>
+            </div>
+
+            <div class="text-center pb-8">
+                <button onclick="switchTab('comparison')" class="bg-cmd-900 hover:bg-cmd-800 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform transition-transform hover:scale-105 animate-pulse">
+                    <i class="fa-solid fa-server ml-2"></i> الدخول لقاعدة بيانات المقارنة
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: GRAND COMPARISON & TRAPS ==================== -->
+        <section id="tab-comparison" class="view-section">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold text-xs mb-3">نظام المقارنة الكبرى</span>
+                <h2 class="text-2xl font-black text-slate-900 mb-2">قاعدة بيانات النماذج</h2>
+            </div>
+
+            <!-- Mnemonics Story -->
+            <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-xl p-5 mb-8 shadow-lg">
+                <h3 class="text-lg font-bold mb-2 text-cyan-300"><i class="fa-solid fa-microchip"></i> شفرة الذاكرة (لترتيب النماذج)</h3>
+                <p class="text-sm leading-relaxed font-bold text-slate-200">
+                    "صوّرت محاضرة (<span class="text-purple-400">Capture</span>)، ثم قلبتها (<span class="text-indigo-400">Flipped</span>)، ورفعتها على النظام (<span class="text-blue-400">LMS</span>)، فصنعنا خط إنتاج (<span class="text-tech-blue">ADDIE</span>)، وناقشنا الأفكار (<span class="text-tech-indigo">OCL</span>)، حتى أتقنّا الكفاءة (<span class="text-tech-orange">CBL</span>)، فأسسنا مجتمعاً عالمياً (<span class="text-tech-red">CoP</span>)، وتكيفنا مع الواقع بسرعة ورشاقة (<span class="text-tech-cyan">Agile</span>)."
+                </p>
+            </div>
+
+            <!-- Grand Table -->
+            <div class="table-wrapper bg-white border border-slate-200 mb-10">
+                <table class="w-full text-right text-xs comparison-table">
+                    <thead>
+                        <tr>
+                            <th class="p-3">النموذج</th>
+                            <th class="p-3">الفلسفة</th>
+                            <th class="p-3">دور المعلم</th>
+                            <th class="p-3">المزايا (✅)</th>
+                            <th class="p-3">العيوب (❌)</th>
+                            <th class="p-3">التقييم</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-3 font-bold bg-slate-50 border-r border-slate-200 text-tech-blue">ADDIE</td>
+                            <td class="p-3">تصميم نظامي موضوعي</td>
+                            <td class="p-3">مصمم ومتحكم بالعبء</td>
+                            <td class="p-3">جودة عالية، أهداف واضحة</td>
+                            <td class="p-3">بطيء، جامد (لا يناسب التغير)</td>
+                            <td class="p-3">امتحانات واختبارات</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold bg-slate-50 border-r border-slate-200 text-tech-indigo">OCL (التعاوني)</td>
+                            <td class="p-3">بنائية (المعرفة بالحوار)</td>
+                            <td class="p-3">ميسر وحارس للمعايير</td>
+                            <td class="p-3">يبني التفكير النقدي العميق</td>
+                            <td class="p-3">يحتاج تفاعلاً مستمراً ومهارة في الإدارة</td>
+                            <td class="p-3">مشاركات ونقاشات</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold bg-slate-50 border-r border-slate-200 text-tech-orange">CBL (الكفايات)</td>
+                            <td class="p-3">إتقان المهارة قبل التقدم</td>
+                            <td class="p-3">موجه (Mentor)</td>
+                            <td class="p-3">ممتاز للتدريب المهني والسوق</td>
+                            <td class="p-3">ضعيف في التفكير المجرد</td>
+                            <td class="p-3">محافظ (Portfolios)، مشاريع</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold bg-slate-50 border-r border-slate-200 text-tech-red">CoP (المجتمعات)</td>
+                            <td class="p-3">اتصالية / اجتماعية</td>
+                            <td class="p-3">مشارك في بناء الشبكة</td>
+                            <td class="p-3">تعلم مستمر (cMOOCs)</td>
+                            <td class="p-3">غير رسمي، يصعب تقييمه أكاديمياً</td>
+                            <td class="p-3">تطور المشاركة في المجتمع</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-bold bg-slate-50 border-r border-slate-200 text-tech-cyan">Agile (الرشيق)</td>
+                            <td class="p-3">براغماتية مرنة (عالم VUCA)</td>
+                            <td class="p-3">مرتجل ومنظم (فرقة جاز)</td>
+                            <td class="p-3">يتكيف فوراً مع التغيرات والطلاب</td>
+                            <td class="p-3">مرهق، يفتقر للهيكلة الصارمة</td>
+                            <td class="p-3">مستمر ومتغير</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Exam Traps -->
+            <h3 class="text-lg font-bold mb-4 text-center"><i class="fa-solid fa-skull-crossbones text-red-500"></i> أفخاخ الامتحانات (اضغط لكشف الفخ)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+                
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ ADDIE</span>
+                            <p class="font-bold text-slate-800 text-sm">"ADDIE هو أفضل نموذج للعالم الرقمي المتغير (VUCA)."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! ADDIE صلب كالمصنع. التصميم الرشيق (Agile) هو المناسب لعالم VUCA المتقلب.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ CBL (الكفايات)</span>
+                            <p class="font-bold text-slate-800 text-sm">"التعلم القائم على الكفايات يعتمد على قضاء 4 سنوات في الجامعة للتخرج."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! الكفايات تعتمد على إتقان المهارة متجاهلة الوقت (تتقدم بسرعتك الخاصة بمجرد الإثبات).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ الفلسفة الرقمية</span>
+                            <p class="font-bold text-slate-800 text-sm">"التعليم أونلاين يتطلب تكنولوجيا متطورة، فالمعلم يجب أن يسأل أولاً: ما التقنية؟"</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! المعلم يسأل: "كيف أصمم التعلم؟" التكنولوجيا تتبع التصميم لخدمة القدرات (Affordances).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ الـ MOOCs (سؤال الدكتور)</span>
+                            <p class="font-bold text-slate-800 text-sm">"جميع الـ MOOCs هي مجتمعات ممارسة تعتمد على الاتصالية."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! فقط الـ cMOOCs تعتمد على الاتصالية ومجتمعات الممارسة. الـ xMOOCs تقليدية تعتمد على المحاضرات.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FINAL EXAM (BOSS FIGHT) ==================== -->
+        <section id="tab-exam" class="view-section">
+            
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-cyan-100 text-cyan-800 font-bold text-xs mb-3">حالة الطوارئ القصوى</span>
+                <h2 class="text-3xl font-black text-slate-900 mb-2">الاختبار التجريبي للعميد</h2>
+                <p class="text-slate-500 text-sm">أهم 30 فكرة بصيغة داتا-كور، وتحدي التتويج.</p>
+            </div>
+
+            <!-- Visual Data Core (Top 30 Ideas represented cleanly) -->
+            <div class="bg-slate-900 text-white rounded-xl p-6 mb-10 shadow-lg border-2 border-cyan-500 relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 text-9xl"><i class="fa-solid fa-database"></i></div>
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-cyan-300 relative z-10">
+                    <i class="fa-solid fa-download"></i> جاري تحميل الـ 30 فكرة الذهبية للامتحان...
+                </h3>
+                
+                <div class="h-64 overflow-y-auto pr-2 relative z-10 space-y-2 text-xs text-slate-300 border-r-2 border-cyan-800 pl-4">
+                    <p>1. التصميم الرقمي ليس تغييراً للمكان، بل تصميم بيئة متكاملة.</p>
+                    <p>2. المعلم في الإنترنت "مهندس معماري" ومصمم وليس ناقل للمعلومة.</p>
+                    <p>3. Affordances تعني استخدام قدرات التقنية لتحقيق ما لا يتحقق بالقاعة.</p>
+                    <p>4. تسجيل المحاضرات Lecture Capture هو "خمر قديمة بزجاجة جديدة".</p>
+                    <p>5. الفصل المقلوب يضع المحاضرة بالمنزل والنقاش بالجامعة.</p>
+                    <p>6. أنظمة LMS تحاكي الفصل التقليدي وتوفر مرونة لكنها نصية سلبية غالباً.</p>
+                    <p>7. جذور ADDIE تعود للجيش والحرب العالمية الثانية.</p>
+                    <p>8. ADDIE مثالي للجامعات المفتوحة الكبيرة ويضمن جودة عالية.</p>
+                    <p>9. عيب ADDIE الأكبر هو البطء والجمود وعدم التكيف.</p>
+                    <p>10. ليندا هاراسيم أسست نموذج OCL (التعلم التعاوني).</p>
+                    <p>11. المعرفة في OCL تبنى بالنقاش (النقاش هو قلب التعلم).</p>
+                    <p>12. مراحل OCL: عصف ذهني، تنظيم الأفكار، التقارب الفكري.</p>
+                    <p>13. دور المعلم في OCL ميسر وممثل لمجتمع المعرفة.</p>
+                    <p>14. نموذج الكفايات CBL يركز على إتقان المهارة قبل التقدم.</p>
+                    <p>15. CBL يتجاهل الوقت، تتقدم حسب سرعتك (Western Governors University).</p>
+                    <p>16. تقييم CBL يتم بمشاريع ومحافظ وتعرف على الوجه.</p>
+                    <p>17. CBL عظيم للتدريب المهني، ضعيف للتفكير المجرد.</p>
+                    <p>18. مجتمعات الممارسة CoP طورها "وينغر" للتعلم الاجتماعي.</p>
+                    <p>19. مبادئ CoP: افتح الحوار، تنوع المشاركة، التطور العضوي.</p>
+                    <p>20. cMOOCs هي التطبيق الرقمي الأكبر لمجتمعات الممارسة.</p>
+                    <p>21. xMOOCs (أهم سؤال) هي تقليدية سلوكية معرفية كالمحاضرات.</p>
+                    <p>22. التصميم الرشيق Agile يشبه فرقة الجاز (ارتجال منظم).</p>
+                    <p>23. Agile يستجيب لعالم VUCA (تقلب، عدم يقين، تعقيد، غموض).</p>
+                    <p>24. في Agile، يتغير المحتوى أثناء سير الدورة.</p>
+                    <p>25. مصفوفة القرار تتكون من 5 معايير أساسية.</p>
+                    <p>26. المعيار الأول: الأساس الإبستمولوجي.</p>
+                    <p>27. المعيار الثاني والثالث: المخرجات المنشودة والجودة الأكاديمية.</p>
+                    <p>28. المعيار الرابع والخامس: المرونة، والتكلفة والجهد.</p>
+                    <p>29. OCL و Agile هما الأنسب لمهارات القرن الـ 21.</p>
+                    <p>30. لا يوجد نموذج سحري واحد، الاختيار يعتمد على السياق والطالب.</p>
+                </div>
+                <div class="text-center mt-2 text-[10px] text-cyan-500">تم التحميل 100%</div>
+            </div>
+
+            <!-- Boss Fight Area -->
+            <div id="boss-fight-area" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                <div class="text-center py-10" id="boss-intro">
+                    <i class="fa-solid fa-shield-halved text-6xl text-slate-300 mb-4 block animate-pulse"></i>
+                    <h3 class="text-2xl font-black mb-2 text-slate-800">اختبار مهندس التعلم الرقمي</h3>
+                    <p class="text-sm text-slate-500 mb-6">هل أنت مستعد لقيادة جامعة المستقبل؟</p>
+                    <button onclick="startBossFight()" class="bg-cmd-900 hover:bg-cmd-800 text-white font-bold py-3 px-10 rounded-xl shadow-lg transition-transform hover:scale-105">
+                        تشغيل محاكي الاختبار
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 pb-safe z-50">
+        <div class="flex justify-around items-center px-2 py-3 max-w-md mx-auto">
+            <button onclick="switchTab('journey')" id="nav-journey" class="nav-item active flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-server text-lg"></i>
+                <span class="text-[10px] font-bold">مركز القيادة</span>
+            </button>
+            <button onclick="switchTab('comparison')" id="nav-comparison" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-network-wired text-lg"></i>
+                <span class="text-[10px] font-bold">البيانات</span>
+            </button>
+            <button onclick="switchTab('exam')" id="nav-exam" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-laptop-code text-lg"></i>
+                <span class="text-[10px] font-bold">الامتحان</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Interactive Scripts -->
+    <script>
+        let xp = 0;
+        let level = 1;
+        
+        function updateUI() {
+            document.getElementById('userXP').innerText = `${xp} XP`;
+            document.getElementById('userLevel').innerText = level;
+            const progress = (xp % 100);
+            document.getElementById('xpBar').style.width = `${progress}%`;
+        }
+
+        function addXP(amount, message) {
+            xp += amount;
+            if (Math.floor(xp / 100) + 1 > level) {
+                level++;
+                showFloatingText('🎉 مستوى مهندس جديد!', true);
+            }
+            updateUI();
+            showFloatingText(`+${amount} XP ${message}`);
+        }
+
+        function showFloatingText(text, isLevelUp = false) {
+            const el = document.createElement('div');
+            el.className = 'xp-popup';
+            if (isLevelUp) {
+                el.style.fontSize = '2rem';
+                el.style.color = '#06b6d4';
+            }
+            el.innerText = text;
+            const x = window.innerWidth / 2 + (Math.random() * 60 - 30);
+            const y = window.innerHeight / 2;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Active Recall Data
+        const recallData = {
+            1: [
+                { q: "ما هو دور المعلم في بيئة التعلم عبر الإنترنت؟", a: "مهندس معماري ومصمم تعلم، وليس مجرد مستخدم للتقنية أو ناقل للمعلومات." },
+                { q: "ما معنى 'خمر قديمة في زجاجات جديدة'؟", a: "استخدام تقنيات حديثة (كالإنترنت) لمحاكاة طرق قديمة (كالمحاضرات) دون ابتكار في التصميم." },
+                { q: "ما هو الفصل المقلوب؟", a: "الطالب يشاهد المحاضرة في المنزل، ويأتي للجامعة للنقاش." },
+                { q: "هل أنظمة LMS تعتبر ابتكاراً تدريسياً جذرياً؟", a: "لا، غالباً ما تستخدم كنسخة رقمية من الفصل التقليدي (نصوص واختبارات)." },
+                { q: "ماذا يقصد بالـ Affordances؟", a: "قدرات وإمكانات التكنولوجيا التي تتيح مخرجات تعلم يصعب تحقيقها في القاعة العادية." }
+            ],
+            2: [
+                { q: "إلى أين تعود جذور نموذج ADDIE؟", a: "إلى الحرب العالمية الثانية والتدريب العسكري." },
+                { q: "ما هي المراحل الخمس لـ ADDIE؟", a: "تحليل، تصميم، تطوير، تنفيذ، تقييم." },
+                { q: "ما هي أبرز ميزة لـ ADDIE وأين يستخدم بكثرة؟", a: "يضمن جودة عالية وأهداف واضحة، ويستخدم بالجامعات المفتوحة الكبيرة." },
+                { q: "لماذا يُنتقد نموذج ADDIE؟", a: "لأنه خطي متصلب، بطيء كالمصنع، ولا يناسب البيئات سريعة التغير." },
+                { q: "ما هو التشبيه الموسيقي لـ ADDIE؟", a: "أوركسترا تعزف بناءً على نوتة موسيقية ثابتة ومحددة سلفاً." }
+            ],
+            3: [
+                { q: "من هي مطورة نموذج OCL؟", a: "ليندا هاراسيم." },
+                { q: "ما هو جوهر نموذج OCL؟", a: "المناقشة هي قلب التعلم، والمعرفة تبنى عبر الحوار التعاوني." },
+                { q: "ما هي مراحل بناء المعرفة الثلاث في OCL؟", a: "توليد الأفكار (عصف ذهني)، تنظيم الأفكار، التقارب الفكري." },
+                { q: "ما دور المعلم في OCL؟", a: "ميسر وخبير يمثل مجتمع التخصص ويحمي المعايير الأكاديمية." },
+                { q: "هل تستخدم المصادر (كالكتب) كمركز في OCL؟", a: "لا، المصادر تخدم النقاش، فالنقاش هو المركز." }
+            ],
+            4: [
+                { q: "ما هي الفلسفة الأساسية لـ CBL (الكفايات)؟", a: "إتقان المهارة (Mastery) قبل التقدم، متجاهلاً الوقت المنقضي." },
+                { q: "ما هي الجامعة الرائدة في نموذج CBL؟", a: "جامعة ويسترن جفرنرز (Western Governors)." },
+                { q: "ما هي طرق التقييم في CBL؟", a: "محافظ إلكترونية (Portfolios)، مشاريع واقعية، تقنيات تعرف على الوجه." },
+                { q: "ما هي أكبر ميزة لـ CBL؟", a: "ممتاز جداً للتدريب المهني وتلبية احتياجات أصحاب العمل." },
+                { q: "ما هو عيب نموذج CBL الأساسي؟", a: "أقل فعالية في التخصصات المجردة التي تتطلب تفكيراً نقدياً عميقاً." }
+            ],
+            5: [
+                { q: "من هو واضع مبادئ مجتمعات الممارسة (CoP)؟", a: "وينغر." },
+                { q: "كيف تتعلم مجتمعات الممارسة؟", a: "عبر التفاعل المستمر بين أشخاص يتشاركون نفس الاهتمام والشغف." },
+                { q: "ما هي التطبيقات الرقمية لمجتمعات الممارسة؟", a: "المقررات الجماعية الاتصالية المفتوحة (cMOOCs)." },
+                { q: "ما الفرق الأهم بين cMOOCs و xMOOCs؟ (سؤال الدكتور)", a: "cMOOCs تعتمد على الشبكة والمجتمع (الاتصالية)، xMOOCs تعتمد على التلقين والفيديو (التقليدية/السلوكية)." },
+                { q: "ما هو التشبيه الموسيقي لنموذج Agile (الرشيق)؟", a: "فرقة جاز ترتجل وتتكيف أثناء الأداء." }
+            ]
+        };
+
+        function renderRecallSections() {
+            Object.keys(recallData).forEach(secId => {
+                const container = document.getElementById(`recall-sec-${secId}`);
+                if(!container) return;
+                
+                let html = '';
+                recallData[secId].forEach((item, idx) => {
+                    html += `
+                        <div class="bg-white p-3 rounded shadow-sm border border-slate-100 mb-2 cursor-pointer transition hover:bg-slate-50" onclick="showRecallAnswer(this)">
+                            <div class="text-sm font-bold text-slate-800 flex justify-between items-center">
+                                <span>${idx+1}. ${item.q}</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                            </div>
+                            <div class="hidden mt-2 pt-2 border-t border-slate-100 text-[13px] text-tech-blue font-medium">
+                                <i class="fa-solid fa-microchip mr-1"></i> ${item.a}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        let answeredRecalls = new Set();
+        function showRecallAnswer(el) {
+            const ans = el.querySelector('.hidden');
+            if(ans) {
+                ans.classList.remove('hidden');
+                el.querySelector('.fa-chevron-down').classList.replace('fa-chevron-down', 'fa-chevron-up');
+                if(!answeredRecalls.has(el)) {
+                    answeredRecalls.add(el);
+                    addXP(10, 'استرجاع ناجح');
+                }
+            } else {
+                const ansVisible = el.querySelector('.mt-2');
+                ansVisible.classList.add('hidden');
+                el.querySelector('.fa-chevron-up').classList.replace('fa-chevron-up', 'fa-chevron-down');
+            }
+        }
+
+        // --- Boss Fight Quiz Engine ---
+        const bossQuestions = [
+            { type: "سؤال الدكتور (هام)", q: "أي نوع من أنواع المقررات المفتوحة (MOOCs) يُعد تطبيقاً مباشراً لمفهوم 'مجتمعات الممارسة' والاتصالية؟", opts: ["xMOOCs", "cMOOCs", "LMS", "Lecture Capture"], ans: 1 },
+            { type: "اختر", q: "ما هو النموذج الذي يعتمد على ثلاث مراحل: عصف ذهني، تنظيم الأفكار، ثم التقارب الفكري؟", opts: ["ADDIE", "CBL الكفايات", "OCL التعاوني", "Agile الرشيق"], ans: 2 },
+            { type: "تحدي الفهم", q: "جامعة ترغب بتصميم برنامج لتدريب الطيارين يضمن إتقانهم للهبوط قبل الانتقال للإقلاع. أفضل نموذج هو:", opts: ["التصميم الرشيق Agile", "الكفايات CBL", "مجتمعات الممارسة CoP", "الفصل المقلوب"], ans: 1 },
+            { type: "صح/خطأ", q: "نموذج ADDIE ممتاز للبيئات الجامعية سريعة التغير (VUCA) نظراً لمرونته الشديدة.", opts: ["صح", "خطأ"], ans: 1 },
+            { type: "تحدي ربط", q: "المنصة التي تعتمد على مقاطع فيديو للمحاضر متبوعة باختبارات آلية تعتبر:", opts: ["xMOOCs (موضوعية/سلوكية)", "cMOOCs (اتصالية)", "OCL (بنائية)", "Agile (براغماتية)"], ans: 0 },
+            { type: "اختر", q: "المعلم في البيئة الرقمية (في الفلسفة الصحيحة) هو:", opts: ["ناقل موثوق للمحتوى", "مستخدم لتقنيات الـ IT", "مهندس معماري ومصمم تعلم", "مبرمج للذكاء الاصطناعي"], ans: 2 },
+            { type: "استنتاج", q: "نموذج 'التصميم الرشيق' Agile يشبه فرقة الجاز لأنه:", opts: ["يعتمد على الهدوء والاسترخاء", "يرتجل ويتغير محتواه أثناء سير التنفيذ تماشياً مع التطورات", "يعزف نوتة موسيقية ثابتة كالمصنع", "يعتمد على تقييمات التعرف على الوجه"], ans: 1 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startBossFight() {
+            currentQ = 0;
+            score = 0;
+            renderBossQuestion();
+        }
+
+        function renderBossQuestion() {
+            const area = document.getElementById('boss-fight-area');
+            
+            if (currentQ >= bossQuestions.length) {
+                area.innerHTML = `
+                    <div class="text-center py-10 animate-pop-in">
+                        <i class="fa-solid fa-medal text-6xl text-cyan-500 mb-4 block"></i>
+                        <h3 class="text-2xl font-black text-slate-900 mb-2">نجاح باهر!</h3>
+                        <p class="text-slate-600 mb-4 font-bold text-lg">نتيجتك: ${score} من ${bossQuestions.length}</p>
+                        <p class="text-sm text-cmd-800 mb-6 border border-cyan-200 p-3 rounded-lg bg-cyan-50">
+                            أنت الآن مهندس معماري تعليمي جاهز لاختيار وتصميم النماذج الرقمية بجامعة المستقبل.
+                        </p>
+                        <button onclick="startBossFight()" class="text-sm font-bold text-slate-700 underline">إعادة الاختبار</button>
+                    </div>
+                `;
+                addXP(score * 20 + 100, 'إتمام النظام 4.0');
+                return;
+            }
+
+            const q = bossQuestions[currentQ];
+            let optsHtml = '';
+            q.opts.forEach((opt, idx) => {
+                optsHtml += `<button onclick="submitBossAnswer(${idx})" class="block w-full text-right p-4 mb-3 rounded-lg border-2 border-slate-100 hover:border-cyan-400 hover:bg-cyan-50 font-medium transition-all text-sm shadow-sm">${opt}</button>`;
+            });
+
+            area.innerHTML = `
+                <div class="mb-6 flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400">مهمة ${currentQ + 1} / ${bossQuestions.length}</span>
+                    <span class="px-2 py-1 bg-slate-100 text-slate-800 rounded text-[10px] font-bold">${q.type}</span>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-6 leading-relaxed">${q.q}</h4>
+                <div id="opts-container">${optsHtml}</div>
+            `;
+        }
+
+        function submitBossAnswer(idx) {
+            const q = bossQuestions[currentQ];
+            const buttons = document.querySelectorAll('#opts-container button');
+            buttons.forEach(b => b.disabled = true);
+            
+            if (idx === q.ans) {
+                buttons[idx].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                addXP(25, 'نقطة مضيئة!');
+                score++;
+            } else {
+                buttons[idx].classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                buttons[q.ans].classList.add('bg-green-100', 'border-green-500'); 
+                addXP(0, 'حاول مجدداً');
+            }
+            
+            currentQ++;
+            setTimeout(renderBossQuestion, 1200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecallSections();
+            updateUI();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مركز القيادة - الفصل السادس (الوسائط التعليمية)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        space: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        radar: '#10b981', /* أخضر رادار */
+                        alert: '#ef4444', /* أحمر تنبيه */
+                        cyber: '#0ea5e9', /* أزرق سيبراني */
+                        neon: '#8b5cf6', /* بنفسجي نيون */
+                        gold: '#f59e0b', /* ذهبي للنجوم */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 90px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px;}
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #0ea5e9; border-radius: 10px; }
+        
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(14, 165, 233, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: popIn 0.4s ease-out forwards; }
+
+        @keyframes floatUpText { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-50px) scale(1.3); } }
+        .xp-popup {
+            position: fixed; color: #10b981; font-weight: 900; font-size: 1.3rem; pointer-events: none; z-index: 9999;
+            animation: floatUpText 1.2s ease-out forwards; text-shadow: 0 2px 4px rgba(255,255,255,1);
+        }
+
+        .nav-item.active { color: #0ea5e9; transform: translateY(-4px); }
+        .nav-item.active::after {
+            content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; background: #0ea5e9; border-radius: 50%;
+        }
+
+        .command-box {
+            background: #ffffff; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border-radius: 16px; position: relative; overflow: hidden; border: 1px solid #e2e8f0; border-right: 6px solid #0ea5e9;
+        }
+        
+        .table-wrapper { overflow-x: auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .comparison-table th { background: #0f172a; color: #ffffff; font-weight: 800; white-space: nowrap; border:1px solid #1e293b;}
+        .comparison-table td { border-bottom: 1px solid #e2e8f0; min-width: 150px; vertical-align: top; border-left:1px solid #e2e8f0; padding:12px;}
+        .comparison-table tr:hover td { background: #f0f9ff; }
+
+        .perspective { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        
+        .radar-bg { background: radial-gradient(circle at center, #0f172a, #020617); color: white; position: relative; }
+        .radar-scan {
+            position: absolute; top: 50%; left: 50%; width: 150px; height: 150px; border-radius: 50%;
+            border: 1px solid rgba(16, 185, 129, 0.2); transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.1); pointer-events: none;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-200 selection:text-cyan-900">
+
+    <!-- Gamification Header -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-header px-4 py-3 flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyber to-blue-500 flex items-center justify-center text-white shadow-lg font-space font-bold text-lg border-2 border-white">
+                L<span id="userLevel">1</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-space-900 text-sm leading-tight">مركز قيادة الوسائط</h1>
+                <div class="w-24 h-2 bg-slate-200 rounded-full mt-1 overflow-hidden">
+                    <div id="xpBar" class="h-full bg-cyber transition-all duration-500 w-0"></div>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm cursor-pointer" onclick="addXP(5, 'تفحص الشاشات')">
+            <i class="fa-solid fa-satellite-dish text-cyber"></i>
+            <span id="userXP" class="font-bold text-space-800 text-sm font-space">0 XP</span>
+        </div>
+    </header>
+
+    <main class="pt-20 px-4 md:px-8 max-w-4xl mx-auto min-h-screen">
+
+        <!-- ==================== TAB 1: COMMAND CENTER (JOURNEY) ==================== -->
+        <section id="tab-journey" class="view-section active">
+            
+            <div class="text-center mb-10 mt-6">
+                <span class="inline-block px-4 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-xs mb-3 tracking-wider"><i class="fa-solid fa-rocket"></i> الدخول لوكالة الفضاء</span>
+                <h2 class="text-3xl font-black text-space-900 mb-4 leading-tight">الفصل 6: فهم التكنولوجيا والوسائط</h2>
+                <div class="bg-space-900 text-white p-4 rounded-xl shadow-lg border-b-4 border-cyber">
+                    <p class="font-bold text-sm mb-1 text-sky-400">سؤال القائد المحوري:</p>
+                    <p class="text-lg">"هل التكنولوجيا نفسها هي التي تصنع التعلم، أم الطريقة التي نستخدم بها التكنولوجيا؟"</p>
+                </div>
+            </div>
+
+            <!-- Opening Scene -->
+            <div class="command-box p-6 mb-10 radar-bg border-none overflow-hidden">
+                <div class="radar-scan"></div>
+                <h3 class="text-xl font-bold mb-3 flex items-center gap-2 text-radar">
+                    <i class="fa-solid fa-satellite text-white"></i> المشهد الافتتاحي: المتجر الضخم
+                </h3>
+                <p class="text-slate-300 text-sm leading-relaxed italic mb-4 relative z-10">
+                    "تخيل أنك مدير التعليم في وكالة فضاء عالمية. أُعطيت: حواسيب، إنترنت، ذكاء اصطناعي، واقع افتراضي، كتب. كل جهاز وكل تطبيق يصرخ: (استخدمني!). هل ستضغط على كل الأزرار؟ أم تختار بعناية؟ التحدي ليس كيف تشغلها، بل لماذا تستخدمها!"
+                </p>
+                <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-600 text-center relative z-10">
+                    <span class="text-alert font-black text-lg">التقنية ليست الهدف. التعلم هو الهدف.</span>
+                </div>
+            </div>
+
+            <!-- 6.2 Time Machine -->
+            <div class="command-box p-6 mb-10 border-slate-800">
+                <h3 class="text-xl font-bold text-space-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">⏳</span> 6.2 آلة الزمن: تطور التكنولوجيا التعليمية
+                </h3>
+                <p class="text-sm text-slate-600 mb-4">التكنولوجيا ليست جديدة، إنها شجرة تطور تتراكم ولا تُمحى.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200" onclick="addXP(5, 'تفحص دليل')">
+                        <strong class="text-space-800 block mb-2"><i class="fa-solid fa-comment-dots text-cyber"></i> 1. التواصل الشفهي (سقراط)</strong>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            العقل البشري يحمل المكتبة. <strong>حذر سقراط من ظهور "الكتابة"</strong>! خاف أن تؤدي للنسيان وضعف الذاكرة لأن المعرفة ستصبح خارج العقل.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200" onclick="addXP(5, 'تفحص دليل')">
+                        <strong class="text-space-800 block mb-2"><i class="fa-solid fa-print text-neon"></i> 2. المطبعة (غوتنبرغ)</strong>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            النص يصبح الملك. مكنت من بناء سلاسل طويلة ومنطقية من الجدال الأكاديمي.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200" onclick="addXP(5, 'تفحص دليل')">
+                        <strong class="text-space-800 block mb-2"><i class="fa-solid fa-tv text-alert"></i> 3. الراديو والتلفزيون</strong>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            الصوت أولاً في العشرينيات، ثم التلفزيون بالخمسينيات. المعلم يخرج من الكتاب إلى الشاشة.
+                        </p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200" onclick="addXP(5, 'تفحص دليل')">
+                        <strong class="text-space-800 block mb-2"><i class="fa-solid fa-globe text-radar"></i> 4. الحاسوب والشبكات (زلزال رقمي)</strong>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            الإنترنت أحدث نقلة نوعية (Paradigm Shift)، فنقل التكنولوجيا من الهامش إلى مركز العملية.
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-yellow-50 text-yellow-800 p-3 rounded-lg border border-yellow-200 text-xs font-bold text-center">
+                    <i class="fa-solid fa-tree"></i> الخلاصة التاريخية: التكنولوجيا الجديدة لا تقتل القديمة، بل تحتويها وتطورها (كالمحاضرة الشفهية التي أصبحت فيديو).
+                </div>
+
+                <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 mt-4" data-section="1">
+                    <p class="text-xs text-space-800 font-bold mb-3"><i class="fa-solid fa-bolt text-yellow-600"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-1"></div>
+                </div>
+            </div>
+
+            <!-- 6.3 Tech vs Media Court -->
+            <div class="command-box p-6 mb-10 border-cyber relative">
+                <h3 class="text-xl font-bold text-space-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">⚖️</span> 6.3 التكنولوجيا أم الوسيط؟ (المحكمة الفلسفية)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm mb-6">
+                    <!-- Technology -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-300 text-center">
+                        <i class="fa-solid fa-toolbox text-4xl text-slate-400 mb-2"></i>
+                        <h4 class="font-black text-slate-700 text-lg">التكنولوجيا (Technology)</h4>
+                        <span class="bg-slate-200 text-slate-800 px-2 py-1 rounded text-[10px] font-bold">صندوق الأدوات / السيارة</span>
+                        <ul class="space-y-2 text-xs text-slate-600 mt-3 text-right">
+                            <li><strong>التعريف:</strong> الأدوات المادية والبرمجية (حاسوب، شاشة، كابل).</li>
+                            <li><strong>القاعدة:</strong> هي "صماء" ولا تحمل معنى بحد ذاتها.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Media -->
+                    <div class="bg-sky-50 p-4 rounded-xl border border-sky-300 text-center">
+                        <i class="fa-solid fa-masks-theater text-4xl text-cyber mb-2"></i>
+                        <h4 class="font-black text-cyber text-lg">الوسيط (Media)</h4>
+                        <span class="bg-sky-200 text-sky-900 px-2 py-1 rounded text-[10px] font-bold">المترجم / السائق</span>
+                        <ul class="space-y-2 text-xs text-slate-600 mt-3 text-right">
+                            <li><strong>التعريف:</strong> النظام الرمزي الذي ينقل المعنى (نص، صوت، فيديو، حوسبة).</li>
+                            <li><strong>القاعدة:</strong> الوسيط هو الذي يضيف البعد الإنساني والتفسيري للتكنولوجيا.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Affordances -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                    <strong class="text-indigo-800 text-sm flex items-center gap-2 mb-2"><i class="fa-solid fa-magnifying-glass"></i> الإمكانات (Affordances)</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        كل وسيط هو <strong>عدسة مختلفة</strong>. المعادلة الرياضية (نص) تكشف المفهوم بطريقة، والرسم البياني (صورة) يكشفه بطريقة أخرى. لكل وسيط قوة خاصة يجب استغلالها لفهم أعمق.
+                    </p>
+                </div>
+
+                <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 mt-6" data-section="2">
+                    <p class="text-xs text-space-800 font-bold mb-3"><i class="fa-solid fa-bolt text-yellow-600"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-2"></div>
+                </div>
+            </div>
+
+            <!-- 6.4 Broadcast vs Communicative -->
+            <div class="command-box p-6 mb-10 border-alert">
+                <h3 class="text-xl font-bold text-space-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🏙️</span> 6.4 مدينة الإعلام (البث مقابل التواصل)
+                </h3>
+                <div class="flex flex-col md:flex-row gap-4 mb-4">
+                    <div class="flex-1 bg-red-50 border border-red-200 rounded-xl p-4">
+                        <span class="text-3xl block text-center mb-2">📡</span>
+                        <h4 class="font-bold text-red-800 text-center mb-2">منطقة البث (Broadcast)</h4>
+                        <div class="text-[11px] font-bold text-red-600 bg-red-100 text-center rounded py-1 mb-2">واحد ← إلى ← كثير</div>
+                        <ul class="text-xs text-slate-700 list-disc list-inside space-y-1">
+                            <li><strong>أمثلة:</strong> كتاب، تلفزيون، محاضرة تقليدية.</li>
+                            <li><strong>السلطة:</strong> في يد المعلم.</li>
+                            <li><strong>الارتباط التربوي:</strong> المنهج الموضوعي (Objectivism).</li>
+                        </ul>
+                    </div>
+                    <div class="flex-1 bg-green-50 border border-green-200 rounded-xl p-4">
+                        <span class="text-3xl block text-center mb-2">💬</span>
+                        <h4 class="font-bold text-green-800 text-center mb-2">منطقة التواصل (Communicative)</h4>
+                        <div class="text-[11px] font-bold text-green-600 bg-green-100 text-center rounded py-1 mb-2">كثير ← إلى ← كثير</div>
+                        <ul class="text-xs text-slate-700 list-disc list-inside space-y-1">
+                            <li><strong>أمثلة:</strong> واتساب، منتديات نقاش، شبكات اجتماعية.</li>
+                            <li><strong>السلطة:</strong> موزعة بين الجميع.</li>
+                            <li><strong>الارتباط التربوي:</strong> المنهج البنائي التعاوني (Constructivism).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6.5 Time & Space -->
+            <div class="command-box p-6 mb-10 border-neon">
+                <h3 class="text-xl font-bold text-space-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">⏰</span> 6.5 الزمان والمكان (بوابات التحكم)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-bold text-center mb-5">
+                    <div class="bg-white border border-slate-200 shadow-sm rounded-lg p-3">
+                        <i class="fa-solid fa-school text-neon text-xl mb-1"></i><br>متزامن / نفس المكان<br><span class="font-normal text-[10px] text-slate-500">محاضرة تقليدية حية</span>
+                    </div>
+                    <div class="bg-white border border-slate-200 shadow-sm rounded-lg p-3">
+                        <i class="fa-solid fa-laptop-video text-neon text-xl mb-1"></i><br>متزامن / أماكن مختلفة<br><span class="font-normal text-[10px] text-slate-500">Webinars / فصول افتراضية</span>
+                    </div>
+                    <div class="bg-white border-2 border-neon shadow-md rounded-lg p-3 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-neon text-white text-[8px] px-1 rounded-bl">الأقوى!</div>
+                        <i class="fa-solid fa-photo-film text-neon text-xl mb-1"></i><br>غير متزامن / أماكن مختلفة<br><span class="font-normal text-[10px] text-slate-500">فيديو مسجل، منتدى، كتاب إلكتروني</span>
+                    </div>
+                </div>
+                
+                <div class="bg-purple-50 p-3 rounded-lg border border-purple-200 text-xs">
+                    <strong class="text-purple-800 block mb-1">رسالة بيتس الجوهرية:</strong>
+                    التعلم <strong>غير المتزامن</strong> يمتلك قوة تعليمية هائلة؛ لأنه يسمح للطالب بـ (التأمل، المراجعة، إعادة التعلم). <br>
+                    <span class="text-cyber font-bold mt-1 block"><i class="fa-solid fa-key"></i> الإنترنت هو الوسيط الشامل: يفتح جميع بوابات الزمان والمكان!</span>
+                </div>
+                
+                <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 mt-4" data-section="3">
+                    <p class="text-xs text-space-800 font-bold mb-3"><i class="fa-solid fa-bolt text-yellow-600"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-3"></div>
+                </div>
+            </div>
+
+            <!-- 6.6 Media Richness -->
+            <div class="command-box p-6 mb-10 border-gold">
+                <h3 class="text-xl font-bold text-space-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🎨</span> 6.6 غنى الوسائط (لوحة الألوان)
+                </h3>
+                
+                <div class="flex flex-col md:flex-row gap-4 mb-4 text-sm">
+                    <div class="flex-1 bg-white p-4 rounded-xl border border-slate-200 text-center shadow-sm">
+                        <span class="text-3xl block mb-2">✏️</span>
+                        <strong class="text-slate-800 block mb-2">وسائط بسيطة</strong>
+                        <p class="text-xs text-slate-600">نص مكتوب أو صوت فقط.</p>
+                    </div>
+                    <div class="flex-1 bg-amber-50 p-4 rounded-xl border border-amber-200 text-center shadow-sm">
+                        <span class="text-3xl block mb-2">🥽</span>
+                        <strong class="text-amber-800 block mb-2">وسائط غنية</strong>
+                        <p class="text-xs text-amber-900">فيديو، محاكاة، واقع افتراضي. (تجمع حواساً متعددة لتوضيح الديناميكية).</p>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 p-4 rounded-xl border border-red-200 text-xs">
+                    <strong class="text-red-700 block mb-1 text-sm"><i class="fa-solid fa-backpack"></i> فخ امتحاني: هل الأغنى دائماً أفضل؟</strong>
+                    <p class="text-red-900 font-bold text-lg mb-1">❌ لا!</p>
+                    <p class="text-slate-700">يحذر بيتس من <strong class="text-red-600">الحمل المعرفي الزائد (Cognitive Overload)</strong>. تماماً كحقيبة ممتلئة بأكثر مما تحتمل. القاعدة الذهبية: أحياناً الوسيط الأبسط يكون الأفضل تربوياً وأقل تكلفة.</p>
+                </div>
+            </div>
+
+            <!-- 6.7 Conclusion: The Navigational Stars -->
+            <div class="command-box p-6 mb-10 border-4 border-cyber bg-slate-900 text-white">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-cyber">
+                    <span class="text-2xl">🚢</span> 6.7 النجوم الملاحية للقبطان (الخلاصة)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-600 text-xs">
+                        <strong class="text-gold block mb-1">⭐ النجمة الأولى:</strong> التكنولوجيا مجرد أدوات، الأهم كيف نحوّلها لوسيط يحمل المعنى.
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-600 text-xs">
+                        <strong class="text-gold block mb-1">⭐ النجمة الثانية:</strong> دمج الوسائط (نص، صوت، فيديو) هو المفتاح للبيئة الغنية.
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-600 text-xs">
+                        <strong class="text-gold block mb-1">⭐ النجمة الثالثة:</strong> قيّم التكنولوجيا بناءً على الأبعاد (بث/تواصل، متزامن/غير متزامن).
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-600 text-xs">
+                        <strong class="text-gold block mb-1">⭐ النجمة الرابعة:</strong> المستقبل يتجه للوسائط الغنية والتواصلية والمرنة.
+                    </div>
+                </div>
+
+                <div class="bg-cyber text-space-900 p-4 rounded-xl text-center shadow-lg font-bold">
+                    <h4 class="text-lg mb-2">الخلاصة الكبرى أمام لوحة التحكم 🎛️</h4>
+                    <p class="text-sm">
+                        ليست التكنولوجيا هي المهمة، بل <strong>العلاقة</strong> التي تصنعها بين (المعلم 👨‍🏫)، (والمتعلم 👨‍🎓)، (والمعرفة 📚).
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-center pb-8">
+                <button onclick="switchTab('comparison')" class="bg-cyber hover:bg-sky-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform transition-transform hover:scale-105 animate-pulse">
+                    <i class="fa-solid fa-server ml-2"></i> فتح قاعدة البيانات والمقارنات
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: GRAND COMPARISON & TRAPS ==================== -->
+        <section id="tab-comparison" class="view-section">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-slate-200 text-slate-800 font-bold text-xs mb-3">غرفة البيانات المركزية</span>
+                <h2 class="text-2xl font-black text-space-900 mb-2">المقارنات العملاقة وأفخاخ الامتحان</h2>
+            </div>
+
+            <!-- Mnemonics Story -->
+            <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-xl p-5 mb-8 shadow-lg">
+                <h3 class="text-lg font-bold mb-2 text-cyber"><i class="fa-solid fa-brain"></i> شيفرة الذاكرة المركزية (احفظ القصة)</h3>
+                <p class="text-sm leading-relaxed font-bold text-slate-200">
+                    "تحدث (<span class="text-gold">سقراط</span>) فطبع (<span class="text-gold">غوتنبرغ</span>)، ثم استمعنا للـ (<span class="text-gold">راديو</span>) وشاهدنا (<span class="text-gold">التلفزيون</span>)، حتى اخترعنا (<span class="text-gold">الحاسوب</span>) وربطناه بـ (<span class="text-gold">الإنترنت</span>)، لننقل (<span class="text-gold">الوسائط</span>) عبر (<span class="text-gold">البث</span>) أو (<span class="text-gold">التواصل</span>)، بشكل (<span class="text-gold">متزامن</span>) أو مرن، لنصل لـ (<span class="text-gold">غنى</span>) المعرفة."
+                </p>
+            </div>
+
+            <!-- Grand Table 1: Tech vs Media -->
+            <h3 class="text-lg font-bold text-space-900 mb-3"><i class="fa-solid fa-scale-unbalanced text-cyber"></i> مقارنة: التكنولوجيا والوسيط</h3>
+            <div class="table-wrapper bg-white border border-slate-300 mb-8">
+                <table class="w-full text-right text-xs comparison-table">
+                    <thead>
+                        <tr>
+                            <th class="p-3 bg-space-900 w-1/4">المصطلح</th>
+                            <th class="p-3 bg-space-800 w-1/4">التعريف</th>
+                            <th class="p-3 bg-space-900 w-1/4">التشبيه</th>
+                            <th class="p-3 bg-space-800 w-1/4">أمثلة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-3 font-black bg-slate-50 border-r border-slate-300">التكنولوجيا (Technology)</td>
+                            <td class="p-3 bg-white">أدوات مادية صماء لا تحمل معنى.</td>
+                            <td class="p-3 bg-white font-bold text-slate-500">صندوق الأدوات / السيارة</td>
+                            <td class="p-3 bg-white">شاشة، حاسوب، كابل، سيرفر.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-black bg-sky-50 text-cyber border-r border-slate-300">الوسيط (Media)</td>
+                            <td class="p-3 bg-white">النظام الرمزي الذي يحمل المعنى والتفسير.</td>
+                            <td class="p-3 bg-white font-bold text-cyber">المترجم / السائق</td>
+                            <td class="p-3 bg-white">النص، الصوت، الفيديو، الحوسبة.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Grand Table 2: Broadcast vs Communicative -->
+            <h3 class="text-lg font-bold text-space-900 mb-3"><i class="fa-solid fa-satellite-dish text-alert"></i> مقارنة: البث والتواصل</h3>
+            <div class="table-wrapper bg-white border border-slate-300 mb-8">
+                <table class="w-full text-right text-xs comparison-table">
+                    <thead>
+                        <tr>
+                            <th class="p-3 bg-space-900 w-1/4">الوسيط</th>
+                            <th class="p-3 bg-space-800 w-1/4">الاتجاه والسلطة</th>
+                            <th class="p-3 bg-space-900 w-1/4">الارتباط الفلسفي</th>
+                            <th class="p-3 bg-space-800 w-1/4">أمثلة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-3 font-black bg-red-50 text-alert border-r border-slate-300">البث (Broadcast)</td>
+                            <td class="p-3 bg-white">واحد لكثير (1 → N) / السلطة للمعلم.</td>
+                            <td class="p-3 bg-white font-bold text-red-600">الموضوعية (Objectivism)</td>
+                            <td class="p-3 bg-white">تلفزيون، راديو، محاضرة، كتاب.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-black bg-green-50 text-radar border-r border-slate-300">التواصل (Communicative)</td>
+                            <td class="p-3 bg-white">كثير لكثير (N ↔ N) / السلطة موزعة.</td>
+                            <td class="p-3 bg-white font-bold text-green-600">البنائية (Constructivism)</td>
+                            <td class="p-3 bg-white">منتديات، وسائل تواصل، هاتف.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Exam Traps -->
+            <h3 class="text-lg font-bold mb-4 text-center"><i class="fa-solid fa-triangle-exclamation text-alert"></i> أفخاخ الامتحانات المركزية (اضغط لكشف الفخ)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+                
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-alert mb-1">فخ سقراط</span>
+                            <p class="font-bold text-slate-800 text-sm">"كان سقراط يكره التكنولوجيا ولذلك حذر من استخدام الكتب لتعليم الطلاب."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-alert text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! لم تكن كتباً آنذاك. حذر من "الكتابة" نفسها لاعتقاده أنها تُضعف الذاكرة وتنقل المعرفة خارج العقل.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-alert mb-1">فخ الغنى (Richness)</span>
+                            <p class="font-bold text-slate-800 text-sm">"الوسائط الغنية (كالفيديو والمحاكاة) دائماً أفضل تعليمياً من الوسائط البسيطة."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-alert text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ فادح! قد تسبب "حمل معرفي زائد". أحياناً النص البسيط أفضل وأكثر كفاءة لتوصيل المفهوم.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-alert mb-1">فخ الفلسفة والبث</span>
+                            <p class="font-bold text-slate-800 text-sm">"تعتبر المحاضرات التلفزيونية والكتب أمثلة ممتازة لدعم الفلسفة البنائية."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-alert text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! المحاضرات والتلفزيون هي وسائط "بث" (واحد لكثير) وتدعم "الموضوعية". التواصلية هي التي تدعم البنائية.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-alert mb-1">فخ الإنترنت</span>
+                            <p class="font-bold text-slate-800 text-sm">"الإنترنت هو وسيط غير متزامن مخصص فقط لتخزين الملفات والمحاضرات المسجلة."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-alert text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! الإنترنت هو "الوسيط الشامل" الذي يستطيع أداء جميع الأدوار: متزامن وغير متزامن، بث وتواصل.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FINAL EXAM (BOSS FIGHT) ==================== -->
+        <section id="tab-exam" class="view-section">
+            
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-cyber text-white font-bold text-xs mb-3">نظام المحاكاة الختامي</span>
+                <h2 class="text-3xl font-black text-space-900 mb-2">الاختبار التجريبي للقيادة</h2>
+                <p class="text-slate-500 text-sm">خريطة المفاهيم، ورقة الـ 30 فكرة، والمحاكاة النهائية.</p>
+            </div>
+
+            <!-- Ecosystem Mind Map -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 mb-10 overflow-hidden relative" style="min-height: 280px;">
+                <h3 class="text-center font-bold text-space-900 mb-6">خريطة قيادة الوسائط (Media Map)</h3>
+                
+                <div class="relative w-full flex flex-col items-center">
+                    <div class="border-2 border-cyber bg-sky-50 rounded px-4 py-2 font-bold text-space-900 z-10 shadow">التكنولوجيا في التعليم</div>
+                    <div class="w-1 h-6 bg-slate-300"></div>
+                    <div class="w-64 md:w-96 h-1 bg-slate-300"></div>
+                    
+                    <div class="flex justify-between w-full max-w-lg mt-0 relative">
+                        <!-- Left -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-1 h-6 bg-slate-300"></div>
+                            <div class="border-2 border-slate-500 text-[11px] p-2 rounded text-center w-24 bg-slate-50 text-slate-800 font-bold">التكنولوجيا<br>(صماء/أدوات)</div>
+                        </div>
+                        <!-- Mid -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-1 h-6 bg-slate-300"></div>
+                            <div class="border-2 border-neon text-[11px] p-2 rounded text-center w-24 bg-purple-50 text-purple-900 font-bold">االأبعاد<br>(بث/تواصل - ز/م)</div>
+                        </div>
+                        <!-- Right -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-1 h-6 bg-slate-300"></div>
+                            <div class="border-2 border-cyber text-[11px] p-2 rounded text-center w-24 bg-sky-50 text-sky-900 font-bold">الوسيط<br>(رمز/معنى)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 30 Ideas / One Page Exam Sheet -->
+            <div class="bg-space-900 text-white rounded-xl p-6 mb-10 shadow-lg border-t-4 border-cyber">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-cyber">
+                    <i class="fa-solid fa-file-contract"></i> ورقة ليلة الامتحان (أهم 30 فكرة)
+                </h3>
+                <div class="h-64 overflow-y-auto pr-2 space-y-2 text-xs text-slate-200 border-r-2 border-cyber pl-4 custom-scrollbar">
+                    <p>1. التحدي ليس كيفية تشغيل التكنولوجيا، بل لماذا نستخدمها وما أثرها البيداغوجي.</p>
+                    <p>2. سقراط حذر من الكتابة لأنها تنقل المعرفة خارج العقل وتضعف الذاكرة.</p>
+                    <p>3. غوتنبرغ والمطبعة جعلت النص هو الملك وأسست للجدال الأكاديمي.</p>
+                    <p>4. الحاسوب والإنترنت أحدث نقلة نوعية (Paradigm Shift) في التعليم.</p>
+                    <p>5. التكنولوجيا الجديدة لا تقتل القديمة بل تحتويها.</p>
+                    <p>6. التكنولوجيا صماء: أدوات مادية وبرمجية (حاسوب، كابل).</p>
+                    <p>7. الوسيط هو مترجم يحمل المعنى والنظام الرمزي (نص، صوت، حوسبة).</p>
+                    <p>8. التكنولوجيا هي السيارة، الوسيط هو السائق.</p>
+                    <p>9. الإمكانات (Affordances) تعني قوة كل وسيط؛ فالرسم البياني يشرح بشكل يختلف عن النص.</p>
+                    <p>10. وسائط البث (Broadcast) تعمل باتجاه واحد (واحد لكثير).</p>
+                    <p>11. وسائط البث تدعم المنهج الموضوعي والتلقين (محاضرة، كتاب، تلفاز).</p>
+                    <p>12. وسائط التواصل (Communicative) تعمل باتجاهين (كثير لكثير).</p>
+                    <p>13. وسائط التواصل تدعم المنهج البنائي (منتديات، واتساب).</p>
+                    <p>14. البعدان الأساسيان للوسائط: الزمان (متزامن/غير متزامن) والمكان.</p>
+                    <p>15. المحاضرة الحية: متزامن ونفس المكان.</p>
+                    <p>16. الـ Webinars والفصول الافتراضية: متزامن وأماكن مختلفة.</p>
+                    <p>17. التعلم المسجل/المنتديات: غير متزامن وأماكن مختلفة.</p>
+                    <p>18. التعلم غير المتزامن يمتلك قوة تربوية هائلة (يسمح بالتأمل والمراجعة).</p>
+                    <p>19. الإنترنت هو "الوسيط الشامل" الذي يغطي جميع الأبعاد الزمكانية.</p>
+                    <p>20. الوسائط البسيطة: نص وصوت.</p>
+                    <p>21. الوسائط الغنية: فيديو، محاكاة، واقع افتراضي.</p>
+                    <p>22. القيمة من الوسائط الغنية: تمثيل الديناميكية وجلب الواقع للفصل.</p>
+                    <p>23. تحذير بيتس الأكبر من غنى الوسائط: الحمل المعرفي الزائد (Cognitive Overload).</p>
+                    <p>24. أحياناً يكون الوسيط الأبسط هو الأفضل تربوياً واقتصادياً.</p>
+                    <p>25. النجمة الملاحية 1: التكنولوجيا أدوات، الأهم تحويلها لوسائط ذات معنى.</p>
+                    <p>26. النجمة 2: دمج الوسائط (نص + فيديو + تفاعل) هو المفتاح لبيئة ثرية.</p>
+                    <p>27. النجمة 3: الاختيار يجب أن يُبنى على أبعاد البث/التواصل والتزامن.</p>
+                    <p>28. النجمة 4: الوسائط تتطور لتصبح أكثر غنى وتواصلية ولا تزامنية.</p>
+                    <p>29. القرار التقني هو قرار فلسفي وتربوي وليس مجرد كبسة زر.</p>
+                    <p>30. التكنولوجيا لا تصنع التعلم، بل تدعم العلاقة بين (المعلم والمتعلم والمعرفة).</p>
+                </div>
+            </div>
+
+            <!-- Boss Fight Area -->
+            <div id="boss-fight-area" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                <div class="text-center py-10" id="boss-intro">
+                    <i class="fa-solid fa-gamepad text-6xl text-cyber mb-4 block animate-bounce"></i>
+                    <h3 class="text-2xl font-black mb-2 text-space-900">محاكي القيادة النهائي</h3>
+                    <p class="text-sm text-slate-500 mb-6">هل تستطيع التمييز بين التقنية والوسيط واتخاذ القرار الصحيح؟</p>
+                    <button onclick="startBossFight()" class="bg-cyber hover:bg-blue-600 text-white font-bold py-3 px-10 rounded-xl shadow-lg transition-transform hover:scale-105">
+                        تشغيل المحاكي
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 pb-safe z-50">
+        <div class="flex justify-around items-center px-2 py-3 max-w-md mx-auto">
+            <button onclick="switchTab('journey')" id="nav-journey" class="nav-item active flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-satellite text-lg"></i>
+                <span class="text-[10px] font-bold">القيادة</span>
+            </button>
+            <button onclick="switchTab('comparison')" id="nav-comparison" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-server text-lg"></i>
+                <span class="text-[10px] font-bold">البيانات</span>
+            </button>
+            <button onclick="switchTab('exam')" id="nav-exam" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-gamepad text-lg"></i>
+                <span class="text-[10px] font-bold">المحاكي</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Interactive Scripts -->
+    <script>
+        let xp = 0;
+        let level = 1;
+        
+        function updateUI() {
+            document.getElementById('userXP').innerText = `${xp} XP`;
+            document.getElementById('userLevel').innerText = level;
+            const progress = (xp % 100);
+            document.getElementById('xpBar').style.width = `${progress}%`;
+        }
+
+        function addXP(amount, message) {
+            xp += amount;
+            if (Math.floor(xp / 100) + 1 > level) {
+                level++;
+                showFloatingText('🎉 مستوى قيادة جديد!', true);
+            }
+            updateUI();
+            showFloatingText(`+${amount} XP ${message}`);
+        }
+
+        function showFloatingText(text, isLevelUp = false) {
+            const el = document.createElement('div');
+            el.className = 'xp-popup';
+            if (isLevelUp) {
+                el.style.fontSize = '2rem';
+                el.style.color = '#0ea5e9';
+            }
+            el.innerText = text;
+            const x = window.innerWidth / 2 + (Math.random() * 60 - 30);
+            const y = window.innerHeight / 2;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Active Recall Data
+        const recallData = {
+            1: [
+                { q: "ما هو التحدي الحقيقي في اختيار التكنولوجيا في التعليم؟", a: "التحدي ليس 'كيف نشغلها' بل 'لماذا نستخدمها' لتؤثر إيجابياً على التعلم." },
+                { q: "لماذا حذر سقراط من الكتابة؟", a: "اعتقد أنها تنقل المعرفة خارج العقل البشري وتؤدي للنسيان وضعف الذاكرة." },
+                { q: "ماذا يعني أن الإنترنت أحدث نقلة نوعية (Paradigm Shift)؟", a: "نقل التكنولوجيا من هامش العملية التعليمية إلى مركزها." },
+                { q: "هل التكنولوجيا الجديدة تلغي التكنولوجيا القديمة تماماً؟", a: "لا، غالباً ما تحتويها وتطورها، كالمحاضرة الشفهية التي تطورت لفيديو مسجل." }
+            ],
+            2: [
+                { q: "كيف يُعرّف بيتس 'التكنولوجيا' (Technology)؟", a: "أدوات مادية وبرمجية صماء لا تحمل معنى بحد ذاتها (مثل الشاشة والحاسوب)." },
+                { q: "كيف يُعرّف بيتس 'الوسيط' (Media)؟", a: "النظام الرمزي الذي يستخدم التقنية لنقل وتفسير المعنى (كالنص والصوت والفيديو)." },
+                { q: "إذا كانت التكنولوجيا هي السيارة، فما هو الوسيط؟", a: "الوسيط هو السائق الذي يوجهها." },
+                { q: "ماذا نعني بمصطلح الإمكانات (Affordances)؟", a: "خصائص الوسيط الفريدة التي تكشف المفهوم بطريقة مختلفة (مثل الرسم البياني مقابل النص)." }
+            ],
+            3: [
+                { q: "ما هي وسائط البث (Broadcast) وما اتجاهها؟", a: "من واحد إلى كثير، حيث السلطة في يد المعلم أو المنتج (مثل التلفزيون والكتاب)." },
+                { q: "أي فلسفة تعليمية تميل وسائط البث لدعمها؟", a: "الفلسفة الموضوعية (نقل المعلومات)." },
+                { q: "ما هي وسائط التواصل (Communicative) وما اتجاهها؟", a: "من كثير إلى كثير، حيث السلطة موزعة والتفاعل متبادل (مثل المنتديات)." },
+                { q: "أي فلسفة تعليمية تميل وسائط التواصل لدعمها؟", a: "الفلسفة البنائية." },
+                { q: "لماذا يرى بيتس أن التعلم غير المتزامن يمتلك قوة هائلة؟", a: "لأنه يمنح الطالب وقتاً للتأمل والمراجعة وإعادة التعلم حسب سرعته." }
+            ]
+        };
+
+        function renderRecallSections() {
+            Object.keys(recallData).forEach(secId => {
+                const container = document.getElementById(`recall-sec-${secId}`);
+                if(!container) return;
+                
+                let html = '';
+                recallData[secId].forEach((item, idx) => {
+                    html += `
+                        <div class="bg-white p-3 rounded shadow-sm border border-slate-100 mb-2 cursor-pointer transition hover:bg-slate-50" onclick="showRecallAnswer(this)">
+                            <div class="text-sm font-bold text-slate-800 flex justify-between items-center">
+                                <span>${idx+1}. ${item.q}</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                            </div>
+                            <div class="hidden mt-2 pt-2 border-t border-slate-100 text-[13px] text-cyber font-medium">
+                                <i class="fa-solid fa-check mr-1 text-radar"></i> ${item.a}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        let answeredRecalls = new Set();
+        function showRecallAnswer(el) {
+            const ans = el.querySelector('.hidden');
+            if(ans) {
+                ans.classList.remove('hidden');
+                el.querySelector('.fa-chevron-down').classList.replace('fa-chevron-down', 'fa-chevron-up');
+                if(!answeredRecalls.has(el)) {
+                    answeredRecalls.add(el);
+                    addXP(10, 'بيانات مسترجعة!');
+                }
+            } else {
+                const ansVisible = el.querySelector('.mt-2');
+                ansVisible.classList.add('hidden');
+                el.querySelector('.fa-chevron-up').classList.replace('fa-chevron-up', 'fa-chevron-down');
+            }
+        }
+
+        // --- Boss Fight Quiz Engine ---
+        const bossQuestions = [
+            { type: "اختر", q: "يُعرّف بيتس 'الوسيط' (Media) بأنه:", opts: ["الأدوات والأجهزة المادية الصلبة كالشاشات.", "النظام الرمزي الذي يضيف البعد التفسيري للتكنولوجيا وينقل المعنى.", "نوع من أنواع الذكاء الاصطناعي المتقدم.", "وسيلة لنقل الصوت فقط كالمذياع القديم."], ans: 1 },
+            { type: "صح/خطأ", q: "الوسائط الغنية (كالمحاكاة ثلاثية الأبعاد) تكون دائماً أفضل من الوسائط البسيطة (كالنص) لأنها تجذب انتباه الطالب أكثر.", opts: ["صح", "خطأ (بسبب الحمل المعرفي)"], ans: 1 },
+            { type: "مقارنة مفاهيم", q: "منتديات النقاش عبر الإنترنت تُصنف من حيث الاتجاه والزمن على أنها:", opts: ["وسائط بث (متزامنة).", "وسائط تواصل (غير متزامنة).", "وسائط بث (غير متزامنة).", "وسائط تواصل (متزامنة)."], ans: 1 },
+            { type: "اختر", q: "أهم ميزة للتعلم غير المتزامن (مثل الفيديوهات المسجلة أو المنتديات) وفقاً لبيتس هي:", opts: ["أنه يقلل التكلفة على الجامعة تماماً.", "يسمح بالاستجابة السريعة والفورية من المعلم.", "يسمح للطالب بالتأمل العميق، المراجعة، وإعادة التعلم بسرعته.", "يجبر الطلاب على الحضور في وقت محدد."], ans: 2 },
+            { type: "صح/خطأ", q: "التكنولوجيا صماء بحد ذاتها، والوسيط هو الذي يحمل المعنى، تماماً كالفرق بين السيارة والسائق.", opts: ["صح", "خطأ"], ans: 0 },
+            { type: "استنتاج القيادة", q: "أي الوسائط التالية يدعم بشكل قوي الفلسفة الموضوعية (Objectivism) ويكون التحكم فيه بيد المعلم؟", opts: ["منصات ويكيبيديا والعمل التعاوني", "مجموعات الدردشة (WhatsApp)", "المحاضرة التلفزيونية المسجلة (وسائط بث)", "منتديات النقاش التفاعلية"], ans: 2 },
+            { type: "الفخ الأكبر", q: "المصطلح (Affordances) يقصد به:", opts: ["تكلفة شراء أحدث التقنيات للجامعة.", "خصائص وإمكانات الوسيط التي تكشف المفهوم بطريقة فريدة تميزه عن غيره.", "صعوبة تشغيل الأجهزة التقنية على المعلمين.", "مدى تحمل الطالب للمعلومات الزائدة."], ans: 1 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startBossFight() {
+            currentQ = 0;
+            score = 0;
+            renderBossQuestion();
+        }
+
+        function renderBossQuestion() {
+            const area = document.getElementById('boss-fight-area');
+            
+            if (currentQ >= bossQuestions.length) {
+                area.innerHTML = `
+                    <div class="text-center py-10 animate-pop-in">
+                        <i class="fa-solid fa-satellite-dish text-6xl text-radar mb-4 block"></i>
+                        <h3 class="text-2xl font-black text-space-900 mb-2">نجاح باهر!</h3>
+                        <p class="text-slate-600 mb-4 font-bold text-lg">نتيجتك: ${score} من ${bossQuestions.length}</p>
+                        <p class="text-sm text-space-800 mb-6 border border-cyber p-3 rounded-lg bg-sky-50">
+                            أنت الآن قادر على التمييز بين التقنية والوسيط، وجاهز للتحكم بمركز القيادة واجتياز الامتحان!
+                        </p>
+                        <button onclick="startBossFight()" class="text-sm font-bold text-slate-700 underline">إعادة المحاكاة</button>
+                    </div>
+                `;
+                addXP(score * 20 + 100, 'إتمام المحاكاة 6.0!');
+                return;
+            }
+
+            const q = bossQuestions[currentQ];
+            let optsHtml = '';
+            q.opts.forEach((opt, idx) => {
+                optsHtml += `<button onclick="submitBossAnswer(${idx})" class="block w-full text-right p-4 mb-3 rounded-lg border-2 border-slate-100 hover:border-cyber hover:bg-sky-50 font-medium transition-all text-sm shadow-sm">${opt}</button>`;
+            });
+
+            area.innerHTML = `
+                <div class="mb-6 flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400">مهمة ${currentQ + 1} / ${bossQuestions.length}</span>
+                    <span class="px-2 py-1 bg-slate-100 text-slate-800 rounded text-[10px] font-bold">${q.type}</span>
+                </div>
+                <h4 class="text-lg font-bold text-space-900 mb-6 leading-relaxed">${q.q}</h4>
+                <div id="opts-container">${optsHtml}</div>
+            `;
+        }
+
+        function submitBossAnswer(idx) {
+            const q = bossQuestions[currentQ];
+            const buttons = document.querySelectorAll('#opts-container button');
+            buttons.forEach(b => b.disabled = true);
+            
+            if (idx === q.ans) {
+                buttons[idx].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                addXP(25, 'استهداف ناجح!');
+                score++;
+            } else {
+                buttons[idx].classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                buttons[q.ans].classList.add('bg-green-100', 'border-green-500'); 
+                addXP(0, 'أخطأت الهدف');
+            }
+            
+            currentQ++;
+            setTimeout(renderBossQuestion, 1200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecallSections();
+            updateUI();
+        });
+    </script>
+</body>
+</html>

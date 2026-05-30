@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أكاديمية المهندس التعليمي - الفصل 11 (جودة التدريس)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        arch: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        build: {
+                            yellow: '#eab308', /* أصفر البناء */
+                            orange: '#f97316', /* برتقالي تحذيري */
+                            blue: '#3b82f6', /* أزرق المخططات */
+                            slate: '#64748b', /* رمادي إسمنتي */
+                            green: '#10b981', /* أخضر النجاح */
+                            red: '#ef4444' /* أحمر الأخطاء */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 90px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px;}
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
+        
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 2px solid #eab308;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: popIn 0.4s ease-out forwards; }
+
+        @keyframes floatUpText { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-50px) scale(1.3); } }
+        .xp-popup {
+            position: fixed; color: #eab308; font-weight: 900; font-size: 1.3rem; pointer-events: none; z-index: 9999;
+            animation: floatUpText 1.2s ease-out forwards; text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .nav-item.active { color: #eab308; transform: translateY(-4px); }
+        .nav-item.active::after {
+            content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; background: #eab308; border-radius: 50%;
+        }
+
+        /* Blueprint style for specific boxes */
+        .blueprint-box {
+            background: #1e3a8a;
+            color: #eff6ff;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 2px solid #3b82f6;
+        }
+
+        .gate-box {
+            background: #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-radius: 12px; position: relative; overflow: hidden; border: 1px solid #e2e8f0; border-right: 8px solid #eab308;
+            margin-bottom: 24px;
+        }
+
+        .perspective { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        
+        .stripe-bg {
+            background: repeating-linear-gradient(
+              45deg,
+              #fef08a,
+              #fef08a 10px,
+              #fde047 10px,
+              #fde047 20px
+            );
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-yellow-200 selection:text-yellow-900">
+
+    <!-- Gamification Header -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-header px-4 py-3 flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-build-yellow to-build-orange flex items-center justify-center text-white shadow-lg font-space font-bold text-lg border-2 border-white">
+                L<span id="userLevel">1</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-arch-900 text-sm leading-tight">أكاديمية المهندس التعليمي</h1>
+                <div class="w-24 h-2 bg-slate-200 rounded-full mt-1 overflow-hidden">
+                    <div id="xpBar" class="h-full bg-build-yellow transition-all duration-500 w-0"></div>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm cursor-pointer" onclick="addXP(5, 'تفقد الموقع')">
+            <i class="fa-solid fa-hard-hat text-build-yellow"></i>
+            <span id="userXP" class="font-bold text-arch-800 text-sm font-space">0 XP</span>
+        </div>
+    </header>
+
+    <main class="pt-20 px-4 md:px-8 max-w-4xl mx-auto min-h-screen">
+
+        <!-- ==================== TAB 1: THE ARCHITECT JOURNEY ==================== -->
+        <section id="tab-journey" class="view-section active">
+            
+            <div class="text-center mb-10 mt-6">
+                <span class="inline-block px-4 py-1 rounded-full bg-yellow-100 text-yellow-800 font-bold text-xs mb-3 tracking-wider"><i class="fa-solid fa-truck-fast"></i> استلام الموقع</span>
+                <h2 class="text-3xl font-black text-arch-900 mb-4 leading-tight">الفصل 11: ضمان جودة التدريس</h2>
+                <div class="blueprint-box p-4 rounded-xl shadow-lg">
+                    <p class="font-bold text-sm mb-1 text-yellow-300">السؤال المحوري للبناء:</p>
+                    <p class="text-lg">"كيف تبني مقرراً رقمياً ينجح فيه الطلاب بالفعل، وليس مجرد رفع ملفات على الإنترنت؟"</p>
+                </div>
+            </div>
+
+            <!-- Opening Scene & 11.1 Concept of Quality -->
+            <div class="gate-box p-6 border-build-blue">
+                <h3 class="text-xl font-bold mb-3 flex items-center gap-2 text-build-blue">
+                    <i class="fa-solid fa-bridge"></i> 11.1 مسابقة الجودة العالمية
+                </h3>
+                <p class="text-slate-600 text-sm leading-relaxed italic mb-4">
+                    "تخيل أنك حصلت على مهمة ضخمة: إنشاء مقرر رقمي لطلاب متنوعين، بوقت وميزانية محدودة. شرط واحد: يجب أن ينجح الطلاب! الجميع يسأل: ما هي الجودة؟ هل هي كثرة الفيديوهات أم الاعتمادات الرسمية؟"
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+                        <strong class="text-blue-800 block mb-2"><i class="fa-solid fa-user-graduate"></i> الجودة الحقيقية (الجسر)</strong>
+                        <p class="text-xs text-slate-700">هي قدرة التدريس على مساعدة الطلاب على تطوير المعرفة والمهارات اللازمة للعصر الرقمي. <strong class="bg-blue-200 text-blue-900 px-1 rounded">الجودة = تمكين الطالب</strong> للعبور للجانب الآخر.</p>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+                        <strong class="text-red-800 block mb-2"><i class="fa-solid fa-clipboard-list"></i> نقد المفتش التقليدي</strong>
+                        <p class="text-xs text-slate-700">الأنظمة التقليدية تفحص (الشهادات والإجراءات المدخلة) وتتجاهل التعلم والمهارات (النتائج). <strong class="bg-red-200 text-red-900 px-1 rounded">المدخلات ≠ النتائج.</strong></p>
+                    </div>
+                </div>
+                
+                <div class="bg-yellow-50 border border-yellow-200 p-3 rounded-lg text-xs font-bold text-yellow-800 text-center">
+                    <i class="fa-solid fa-key text-yellow-600"></i> مبدأ "الملاءمة للغرض": كالقفل والمفتاح، إذا كان الهدف التفكير النقدي، فيجب أن يخدمه التصميم وليس مجرد حشو معلومات.
+                </div>
+            </div>
+
+            <!-- The 9 Gates Concept -->
+            <div class="text-center mb-8 stripe-bg py-2 rounded-lg border-2 border-yellow-400">
+                <h3 class="text-lg font-black text-arch-900 uppercase tracking-widest">🚧 منطقة البناء: الخطوات التسع 🚧</h3>
+            </div>
+
+            <!-- Gate 1 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">1</span>
+                        قرر كيف تريد أن تدرس
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-people-arrows"></i> غرفة المرايا الفلسفية🪞</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        قبل التكنولوجيا والمنصة والمحتوى، يسأل بيتس: <strong>ما فلسفتك التدريسية؟</strong> وكيف تؤمن أن التعلم يحدث؟ هذه الخطوة هي الأكثر تحدياً. يجب التفكير في كيفية بناء بيئة تعلم غنية.
+                    </p>
+                </div>
+                <div class="bg-red-50 p-3 rounded-lg border border-red-200 text-xs flex gap-3 items-center">
+                    <i class="fa-solid fa-bomb text-2xl text-red-500"></i>
+                    <div>
+                        <strong class="text-red-800 block mb-1">فخ امتحاني خطير! 🎥</strong>
+                        نقل المحاضرات التقليدية ورفع (50 فيديو مسجل) على الإنترنت لا يعني تعلماً جيداً، بل يؤدي حتماً لانخفاض معدلات الإكمال.
+                    </div>
+                </div>
+                <div class="mt-4" data-section="1"><div id="recall-sec-1"></div></div>
+            </div>
+
+            <!-- Gate 2 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">2</span>
+                        حدد نمط التنفيذ
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-code-branch"></i> مفترق الطرق 🛣️</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                        كيف ستقدم المادة؟ الخيارات: <span class="bg-blue-100 text-blue-800 px-1 rounded">حضوري🏫</span> أو <span class="bg-green-100 text-green-800 px-1 rounded">إلكتروني🌐</span> أو <span class="bg-purple-100 text-purple-800 px-1 rounded">مدمج🔄</span>.
+                    </p>
+                    <p class="text-xs font-bold text-slate-800 border-t border-slate-200 pt-2">
+                        عوامل القرار: طبيعة المادة، نوع الطلاب (عاملون أم متفرغون)، والموارد المتاحة. <span class="text-build-orange">لا يوجد نمط مثالي للجميع.</span>
+                    </p>
+                </div>
+                <div class="mt-4" data-section="2"><div id="recall-sec-2"></div></div>
+            </div>
+
+            <!-- Gate 3 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">3</span>
+                        العمل في فريق
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-users-gear"></i> فريق البناء الضخم (Super Course Team)</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                        التدريس الرقمي "رياضة جماعية". لا يعمل المعلم وحيداً! الأعضاء: 
+                        <span class="font-bold text-blue-600">معلم</span> + 
+                        <span class="font-bold text-green-600">مصمم تعليمي</span> + 
+                        <span class="font-bold text-purple-600">منتج وسائط</span> + 
+                        <span class="font-bold text-orange-600">أمين مكتبة</span>.
+                    </p>
+                    <p class="text-xs font-bold text-slate-800 border-t border-slate-200 pt-2 bg-yellow-50 p-2 rounded">
+                        هل العمل الجماعي يقلل الحرية الأكاديمية؟ لا! بل يعززها بتوفير الدعم لإنتاج دورة عالية الجودة.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Gate 4 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">4</span>
+                        ابنِ على المصادر الموجودة
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-globe"></i> مكتبة العالم المفتوحة 🌍📚</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                        الوقت هو أثمن مورد! ابحث عن <strong>(OER) المصادر التعليمية المفتوحة</strong> قبل أن تبني من الصفر. 
+                    </p>
+                    <div class="bg-white p-3 border border-slate-200 rounded text-xs">
+                        <strong class="text-build-blue">دور المعلم الجديد:</strong> لم يعد "خالق كل المحتوى"، بل أصبح "ميسّراً وموجّهاً" للطلاب نحو أفضل المصادر الموجودة. <strong>(لا تعيد اختراع العجلة).</strong>
+                    </div>
+                </div>
+                <div class="mt-4" data-section="4"><div id="recall-sec-4"></div></div>
+            </div>
+
+            <!-- Gate 5 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">5</span>
+                        أتقن التكنولوجيا
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-screwdriver-wrench"></i> مختبر الأدوات 🔧💻</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                        ليس المطلوب معرفة "كيف تضغط الأزرار"، بل المطلوب فهم <strong>الإمكانات البيداغوجية</strong>.
+                        <br><br><strong>مثال تطبيقي:</strong> إذا أردت من الطلاب "الاستقلالية"، استخدم أدوات غير متزامنة كالمدونات، وليس البث المباشر الموجه.
+                    </p>
+                    <div class="bg-red-50 text-red-800 p-2 rounded text-xs font-bold border border-red-200">
+                        <i class="fa-solid fa-triangle-exclamation"></i> فخ: معرفة تشغيل البرنامج ≠ معرفة توظيفه تعليمياً!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gate 6 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">6</span>
+                        وضع الأهداف التعليمية المناسبة
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-bullseye"></i> لوحة الأهداف الضخمة 🎯</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                        يجب أن تتضمن الأهداف: (إدارة المعرفة، التفكير النقدي، العمل الجماعي الافتراضي). 
+                    </p>
+                    <div class="bg-yellow-100 p-3 rounded-lg border border-yellow-300 text-xs font-bold text-yellow-900 text-center">
+                        👑 التقييم هو الملك! إذا لم تقيّم المهارة رسمياً، فلن يهتم بها الطالب أبداً. استخدم (Rubrics) لتكون ميزان العدالة ⚖️.
+                    </div>
+                </div>
+                <div class="mt-4" data-section="6"><div id="recall-sec-6"></div></div>
+            </div>
+
+            <!-- Gate 7 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">7</span>
+                        تصميم البنية والأنشطة
+                    </h3>
+                </div>
+                <div class="blueprint-box p-4 rounded-xl mb-4 text-xs leading-relaxed">
+                    <strong class="text-white block mb-2 text-sm"><i class="fa-solid fa-ruler-combined"></i> المخطط المعماري 📐</strong>
+                    <p class="mb-2"><strong>1. عبء العمل (Workload):</strong> يجب حساب الساعات الأسبوعية بدقة شديدة لضمان عدم إرهاق الطالب أو المعلم ⏰.</p>
+                    <p><strong>2. النشاط الأسبوعي:</strong> لا يكفي أن يشاهد الطالب الفيديوهات (سلبية). يجب أن يكون هناك نشاط إجباري أسبوعياً (يحلل، يناقش، يحل مشكلة).</p>
+                    <div class="mt-3 text-center bg-blue-600 font-bold py-1 rounded text-white tracking-widest">
+                        Every Week = Action
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gate 8 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">8</span>
+                        التواصل ثم التواصل
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-tower-broadcast"></i> برج الإرسال 📡</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                        يقول بيتس: <span class="bg-green-100 text-green-800 font-bold px-1 rounded">"حضور المعلم أهم من المحتوى أحياناً"</span>. هو العامل الحاسم في رضا الطلاب.
+                    </p>
+                    <ul class="text-xs text-slate-700 space-y-2">
+                        <li><strong>إدارة التوقعات:</strong> أخبر الطلاب متى سترد (مثال: سأرد خلال 24 ساعة).</li>
+                        <li><strong>شجرة الأفكار 🌳:</strong> استخدم الحوار المتشعب (Threaded Discussion) في أنظمة LMS لتنظيم وتعميق الأفكار.</li>
+                    </ul>
+                </div>
+                <div class="mt-4" data-section="8"><div id="recall-sec-8"></div></div>
+            </div>
+
+            <!-- Gate 9 -->
+            <div class="gate-box p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-arch-900 flex items-center gap-2">
+                        <span class="bg-build-yellow text-white w-8 h-8 rounded-full flex items-center justify-center font-black">9</span>
+                        قيّم وابتكر
+                    </h3>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+                    <strong class="text-slate-800 block mb-2"><i class="fa-solid fa-flask"></i> مختبر التطوير المستمر 🧪</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed mb-3">
+                        العملية دائرية وليست خطية! بعد كل دورة اسأل: ماذا نجح؟ ماذا فشل؟
+                        <br><strong>مصادر التقييم:</strong> (درجات 📊، معدلات المشاركة 📈، تغذية راجعة مباشرة 🗣️).
+                    </p>
+                    <div class="bg-white p-3 border border-slate-200 rounded text-xs font-bold text-build-blue">
+                        الابتكار المستمر: استخدم (e-Portfolios) وأدوات الويب 2.0 لإبقاء الدورة حية ومتجددة. المقرر الحي لا يتوقف عن التطور!
+                    </div>
+                </div>
+            </div>
+
+            <!-- 11.3 The Two Pillars -->
+            <div class="gate-box p-6 border-x-4 border-slate-800 bg-slate-900 text-white">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-white">
+                    <i class="fa-solid fa-building-columns"></i> 11.3 الأساسان الكبيران للبناء
+                </h3>
+                <p class="text-sm text-slate-300 mb-4">يعتمد نجاح الخطوات التسع السابقة على عمودين يرفعان المبنى، إذا سقط أحدهما ينهار التصميم:</p>
+                <div class="flex gap-4 mb-4 text-center">
+                    <div class="flex-1 border-2 border-slate-600 rounded-lg p-3 bg-slate-800">
+                        <span class="text-3xl block mb-2">📚</span>
+                        <span class="text-xs font-bold">1. نظريات التعلم المُختبرة</span>
+                    </div>
+                    <div class="flex-1 border-2 border-slate-600 rounded-lg p-3 bg-slate-800">
+                        <span class="text-3xl block mb-2">🛠️</span>
+                        <span class="text-xs font-bold">2. أفضل الممارسات العملية</span>
+                    </div>
+                </div>
+                <div class="text-center bg-build-yellow text-arch-900 p-3 rounded-lg font-black text-sm">
+                    الرسالة الختامية 🏗️✨<br>
+                    الجودة الحقيقية ليست التكنولوجيا ولا المنصة، بل <span class="underline">إعداد خريج يستطيع العمل داخل عالم متغير!</span>
+                </div>
+            </div>
+
+            <div class="text-center pb-8">
+                <button onclick="switchTab('resources')" class="bg-build-blue hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform transition-transform hover:scale-105 animate-pulse">
+                    <i class="fa-solid fa-map-location-dot ml-2"></i> استلم الخريطة النهائية (أهم 30 فكرة)
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: BLUEPRINT & TRAPS ==================== -->
+        <section id="tab-resources" class="view-section">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-blue-100 text-blue-800 font-bold text-xs mb-3">غرفة المخططات</span>
+                <h2 class="text-2xl font-black text-arch-900 mb-2">خريطة بناء المقرر المثالي</h2>
+                <p class="text-slate-500 text-sm">أهم 30 فكرة مرشحة وأفخاخ الامتحانات.</p>
+            </div>
+
+            <!-- Mnemonics Story -->
+            <div class="bg-gradient-to-l from-slate-900 to-slate-800 text-white rounded-xl p-5 mb-8 shadow-lg">
+                <h3 class="text-lg font-bold mb-2 text-build-yellow"><i class="fa-solid fa-brain"></i> شيفرة المهندس (ترتيب الخطوات التسع)</h3>
+                <p class="text-sm leading-relaxed font-bold text-slate-200">
+                    "أولاً <strong>(قرر)</strong> فلسفتك، ثم <strong>(اختر)</strong> النمط المدمج، و <strong>(كوّن فريقاً)</strong> خبيراً لتبحث وتـ <strong>(تستفد من الموجود)</strong>. بعدها <strong>(أتقن التقنية)</strong> البيداغوجية، لتتمكن من <strong>(وضع الأهداف)</strong>، وتبدأ بـ <strong>(تصميم الأنشطة)</strong>، ولا تنسى أن <strong>(تتواصل)</strong> مع العمال دائماً، وفي النهاية <strong>(قيّم وابتكر)</strong> لتبني من جديد."
+                </p>
+            </div>
+
+            <!-- Exam Traps -->
+            <h3 class="text-lg font-bold mb-4 text-center"><i class="fa-solid fa-triangle-exclamation text-red-500"></i> أخطاء البناء الشائعة (اضغط لكشف الفخ)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+                
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ الجودة والإجراءات</span>
+                            <p class="font-bold text-slate-800 text-sm">"الجودة في التدريس الرقمي تتحقق بمجرد الحصول على اعتماد الجودة الرسمي واستكمال الأوراق."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! الاعتماد يركز على (المدخلات). الجودة الحقيقية هي تحقيق (النتائج) ومساعدة الطالب على تطوير مهارات العصر.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ إتقان التكنولوجيا</span>
+                            <p class="font-bold text-slate-800 text-sm">"إتقان التكنولوجيا للمعلم يعني معرفة كيفية تشغيل البرنامج والضغط على الأزرار بشكل صحيح."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! الإتقان المطلوب هو (فهم الإمكانات البيداغوجية) وكيفية توظيف هذه التقنية لتحقيق هدف تعليمي محدد.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ الحرية الأكاديمية</span>
+                            <p class="font-bold text-slate-800 text-sm">"العمل ضمن فريق (مصمم تعليمي، مبرمج) يحد من استقلالية المعلم وحريته الأكاديمية."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! يرى بيتس أن العمل ضمن فريق يُحرر المعلم ويخلصه من عبء التفاصيل التقنية ليركز على جودة المادة والتدريس.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ تصميم الأنشطة</span>
+                            <p class="font-bold text-slate-800 text-sm">"توفير فيديوهات كثيرة للطلاب لمشاهدتها طوال الأسبوع يضمن مشاركتهم الفعالة."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! مشاهدة الفيديو "سلبية". يجب تصميم "نشاط إجباري" أسبوعياً يتطلب (فعل شيء: تحليل، نقاش، حل مشكلة).</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Top 30 Ideas / One Page Exam Sheet -->
+            <div class="blueprint-box rounded-xl p-6 mb-10 shadow-lg">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-white">
+                    <i class="fa-solid fa-file-contract"></i> المخطط النهائي: أهم 30 فكرة للامتحان
+                </h3>
+                <div class="h-64 overflow-y-auto pr-2 space-y-2 text-xs text-blue-100 border-r-2 border-blue-400 pl-4 custom-scrollbar">
+                    <p>1. الجودة هي الممارسات التي تمكن الطالب من تطوير مهارات العصر الرقمي.</p>
+                    <p>2. أنظمة الجودة التقليدية تركز خطأً على "المدخلات" و"الإجراءات البيروقراطية".</p>
+                    <p>3. مبدأ الملاءمة للغرض: التدريس يجب أن يصمم لتحقيق غرض محدد بدقة (كالتفكير النقدي).</p>
+                    <p>4. منهجية بيتس صالحة للتعليم الحضوري، المدمج، وعبر الإنترنت.</p>
+                    <p>5. الخطوة 1 (قرر كيف تدرس) تعني تحديد فلسفتك التدريسية قبل استخدام التقنية.</p>
+                    <p>6. مجرد نقل 50 فيديو للقاعة ووضعها على الإنترنت سيؤدي لانخفاض معدلات الإكمال.</p>
+                    <p>7. الخطوة 2 (نمط التنفيذ) يعتمد على: الموارد، نوعية الطلاب، وطبيعة المادة.</p>
+                    <p>8. لا يوجد "نمط توصيل" مثالي لجميع المواد والطلاب.</p>
+                    <p>9. الخطوة 3 (فريق العمل): التدريس الرقمي رياضة جماعية.</p>
+                    <p>10. الفريق يتكون من: معلم، مصمم تعليمي، منتج وسائط، أمين مكتبة.</p>
+                    <p>11. العمل الجماعي لا يقلل الحرية الأكاديمية بل يدعم جودة المقرر.</p>
+                    <p>12. الخطوة 4 (المصادر): استخدم الموارد التعليمية المفتوحة (OER) لتوفير وقتك.</p>
+                    <p>13. دور المعلم تحول من "خالق محتوى" إلى "ميسر للتعلم ودليل للمصادر".</p>
+                    <p>14. الخطوة 5 (إتقان التكنولوجيا): فهم الإمكانات البيداغوجية، وليس فقط الأزرار التقنية.</p>
+                    <p>15. إذا أردت تعزيز استقلالية الطالب، استخدم أدوات "غير متزامنة" كالمدونات.</p>
+                    <p>16. الخطوة 6 (الأهداف): يجب أن تشمل مهارات مثل (إدارة المعرفة والعمل الجماعي).</p>
+                    <p>17. التقييم هو المحرك الحقيقي: الطلاب لا يهتمون بمهارة لا يتم تقييمها.</p>
+                    <p>18. معايير التقييم (Rubrics) ضرورية جداً لقياس المهارات المعقدة.</p>
+                    <p>19. الخطوة 7 (البنية): التنظيم الهيكلي هو مفتاح نجاح الطالب بالإنترنت.</p>
+                    <p>20. يجب حساب عبء العمل (Workload) بدقة لتجنب إرهاق الطالب.</p>
+                    <p>21. يجب تصميم نشاط "إجباري" أسبوعي يتطلب جهداً إيجابياً (نقاش/مشكلة).</p>
+                    <p>22. الخطوة 8 (التواصل): حضور المعلم أحياناً يكون أهم من المحتوى نفسه.</p>
+                    <p>23. إدارة التوقعات تعني إخبار الطالب بمتى ستتواصل معه (مثلاً خلال 24 ساعة).</p>
+                    <p>24. الحوار المتشعب (Threaded Discussion) ينظم الأفكار في المنتديات ويعمقها.</p>
+                    <p>25. الخطوة 9 (قيّم وابتكر): العملية التعليمية "دائرية" وتقييمية بشكل مستمر.</p>
+                    <p>26. مصادر تقييمك للمقرر: الدرجات، التفاعل الرقمي، التغذية الراجعة.</p>
+                    <p>27. استخدم (e-Portfolios) وأدوات Web 2.0 لتجديد دورتك وابتكارها.</p>
+                    <p>28. الخطوات التسع ترتكز على أساسين: نظريات مختبرة + ممارسات عملية.</p>
+                    <p>29. الجودة هي القدرة على إعداد خريج يعمل وينجح في عالم متغير ومعقد.</p>
+                    <p>30. الجودة عملية يومية وممارسة مستمرة وليست شهادة تعلق على الحائط.</p>
+                </div>
+            </div>
+
+            <div class="text-center pb-8">
+                <button onclick="switchTab('exam')" class="bg-build-orange hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform transition-transform hover:scale-105 animate-pulse">
+                    <i class="fa-solid fa-list-check ml-2"></i> التسليم النهائي (الاختبار التجريبي)
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FINAL EXAM (BOSS FIGHT) ==================== -->
+        <section id="tab-exam" class="view-section">
+            
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-green-100 text-green-800 font-bold text-xs mb-3">مرحلة الفحص النهائي</span>
+                <h2 class="text-3xl font-black text-arch-900 mb-2">اختبار تسليم المشروع</h2>
+                <p class="text-slate-500 text-sm">يجب إثبات جودة بنائك للمقرر باجتياز هذا الفحص الصارم.</p>
+            </div>
+
+            <!-- Boss Fight Area -->
+            <div id="boss-fight-area" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                <div class="text-center py-10" id="boss-intro">
+                    <i class="fa-solid fa-clipboard-check text-6xl text-build-green mb-4 block animate-bounce"></i>
+                    <h3 class="text-2xl font-black mb-2 text-arch-900">محاكي اختبار المهندس</h3>
+                    <p class="text-sm text-slate-500 mb-6">أسئلة استنتاجية، اختيار، وصح وخطأ للتحقق من الجودة.</p>
+                    <button onclick="startBossFight()" class="bg-build-green hover:bg-green-600 text-white font-bold py-3 px-10 rounded-xl shadow-lg transition-transform hover:scale-105">
+                        بدأ فحص الجودة
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 pb-safe z-50">
+        <div class="flex justify-around items-center px-2 py-3 max-w-md mx-auto">
+            <button onclick="switchTab('journey')" id="nav-journey" class="nav-item active flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-person-digging text-lg"></i>
+                <span class="text-[10px] font-bold">رحلة البناء</span>
+            </button>
+            <button onclick="switchTab('resources')" id="nav-resources" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-compass-drafting text-lg"></i>
+                <span class="text-[10px] font-bold">المخططات</span>
+            </button>
+            <button onclick="switchTab('exam')" id="nav-exam" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-clipboard-check text-lg"></i>
+                <span class="text-[10px] font-bold">التسليم</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Interactive Scripts -->
+    <script>
+        let xp = 0;
+        let level = 1;
+        
+        function updateUI() {
+            document.getElementById('userXP').innerText = `${xp} XP`;
+            document.getElementById('userLevel').innerText = level;
+            const progress = (xp % 100);
+            document.getElementById('xpBar').style.width = `${progress}%`;
+        }
+
+        function addXP(amount, message) {
+            xp += amount;
+            if (Math.floor(xp / 100) + 1 > level) {
+                level++;
+                showFloatingText('🎉 ترقية هندسية!', true);
+            }
+            updateUI();
+            showFloatingText(`+${amount} XP ${message}`);
+        }
+
+        function showFloatingText(text, isLevelUp = false) {
+            const el = document.createElement('div');
+            el.className = 'xp-popup';
+            if (isLevelUp) {
+                el.style.fontSize = '2rem';
+                el.style.color = '#eab308';
+            }
+            el.innerText = text;
+            const x = window.innerWidth / 2 + (Math.random() * 60 - 30);
+            const y = window.innerHeight / 2;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Active Recall Data tailored for Chapter 11
+        const recallData = {
+            1: [
+                { q: "ماذا يعني 'مبدأ الملاءمة للغرض' في تصميم التعليم؟", a: "يعني أن التدريس يجب أن يصمم لتحقيق غرض محدد بدقة، كالقفل والمفتاح." },
+                { q: "لماذا يحذر بيتس من الاكتفاء برفع 50 فيديو للمحاضرات على الإنترنت؟", a: "لأنه لا يمثل تعلماً جيداً ويؤدي لانخفاض معدلات إكمال الطلاب للدورة." }
+            ],
+            2: [
+                { q: "على ماذا يعتمد اختيار 'نمط التنفيذ' (حضوري، إلكتروني، مدمج)؟", a: "على احتياجات الطلاب (كالعاملين)، طبيعة المادة، والموارد المتاحة." }
+            ],
+            4: [
+                { q: "ما هو دور المعلم بعد توفر المصادر التعليمية المفتوحة (OER)؟", a: "التحول من 'خالق لكل المحتوى' إلى 'ميسر وموجه' للطلاب نحو أفضل المصادر." },
+                { q: "كيف يؤثر العمل في فريق على المعلم؟", a: "يعزز حريته ويوفر الدعم المهني لإنتاج دورة عالية الجودة، بدلاً من إرهاقه." }
+            ],
+            6: [
+                { q: "كيف نجعل الطلاب يهتمون بالمهارات المعقدة (كالتفكير النقدي)؟", a: "من خلال تقييمها رسمياً! التقييم هو المحرك، واستخدام (Rubrics) ضروري." },
+                { q: "ما هو المقصود بإتقان التكنولوجيا للمعلم (الخطوة 5)؟", a: "ليس الضغط على الأزرار، بل فهم 'الإمكانات البيداغوجية' وكيفية توظيفها لتحقيق الهدف." }
+            ],
+            8: [
+                { q: "كيف يُصمم 'عبء العمل' و 'النشاط الأسبوعي' (الخطوة 7)؟", a: "يحسب بدقة لتجنب الإرهاق، ويجب توفير نشاط إجباري أسبوعياً يطلب (فعلاً) من الطالب وليس مشاهدة سلبية." },
+                { q: "ما أهمية 'التواصل وإدارة التوقعات' (الخطوة 8)؟", a: "حضور المعلم عامل حاسم لنجاح الطالب، ويجب توضيح متى سيتم الرد عليهم." }
+            ]
+        };
+
+        function renderRecallSections() {
+            Object.keys(recallData).forEach(secId => {
+                const container = document.getElementById(`recall-sec-${secId}`);
+                if(!container) return;
+                
+                let html = '';
+                recallData[secId].forEach((item, idx) => {
+                    html += `
+                        <div class="bg-white p-3 rounded shadow-sm border border-slate-100 mb-2 cursor-pointer transition hover:bg-slate-50" onclick="showRecallAnswer(this)">
+                            <div class="text-sm font-bold text-slate-800 flex justify-between items-center">
+                                <span>${idx+1}. ${item.q}</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                            </div>
+                            <div class="hidden mt-2 pt-2 border-t border-slate-100 text-[13px] text-blue-700 font-medium">
+                                <i class="fa-solid fa-hard-hat mr-1 text-build-yellow"></i> ${item.a}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        let answeredRecalls = new Set();
+        function showRecallAnswer(el) {
+            const ans = el.querySelector('.hidden');
+            if(ans) {
+                ans.classList.remove('hidden');
+                el.querySelector('.fa-chevron-down').classList.replace('fa-chevron-down', 'fa-chevron-up');
+                if(!answeredRecalls.has(el)) {
+                    answeredRecalls.add(el);
+                    addXP(10, 'استرجاع هندسي!');
+                }
+            } else {
+                const ansVisible = el.querySelector('.mt-2');
+                ansVisible.classList.add('hidden');
+                el.querySelector('.fa-chevron-up').classList.replace('fa-chevron-up', 'fa-chevron-down');
+            }
+        }
+
+        // --- Boss Fight Quiz Engine ---
+        const bossQuestions = [
+            { type: "اختر", q: "يُعرّف بيتس (الجودة) في التعليم الرقمي على أنها:", opts: ["استكمال الأوراق والحصول على اعتمادات دولية سريعة.", "طرق التدريس التي تساعد المتعلمين على تطوير المهارات اللازمة للعصر الرقمي.", "توفر أكبر قدر ممكن من الفيديوهات المسجلة في المقرر.", "تأكد المؤسسة من مؤهلات الأساتذة وشهاداتهم الأكاديمية فقط."], ans: 1 },
+            { type: "صح/خطأ", q: "في الخطوة 3 (العمل في فريق)، يرى بيتس أن دخول المصممين التعليميين والمبرمجين في العملية التعليمية يحد بشدة من الحرية الأكاديمية للمعلم.", opts: ["صح", "خطأ"], ans: 1 },
+            { type: "أكمل", q: "في الخطوة 6، يؤكد بيتس أن الطلاب لن يهتموا بمهارات مثل التفكير النقدي ما لم يتم ________ رسمياً.", opts: ["شرحها", "تصويرها", "تقييمها", "تجاهلها"], ans: 2 },
+            { type: "تحدي الفهم", q: "لضمان مشاركة الطلاب وتقليل السلبية، يطالب بيتس في (الخطوة 7 - بنية الدورة) بضرورة:", opts: ["زيادة عدد الساعات الدراسية للضعف.", "تصميم نشاط 'واحد على الأقل أسبوعياً' يتطلب من الطالب (فعل شيء) كتحليل مشكلة.", "تجاهل حساب عبء العمل لأنه مسؤولية الطالب.", "تكثيف الفيديوهات المسجلة لتعويض الغياب."], ans: 1 },
+            { type: "اختر", q: "ماذا تعني (إدارة التوقعات) ضمن خطوة التواصل؟", opts: ["أن تتوقع رسوب معظم الطلاب في التعليم الرقمي.", "إخبار الطلاب بوضوح عن متى وكيف ستتواصل معهم (مثلاً: الرد خلال 24 ساعة).", "توقع حصول الطالب على علامات كاملة دائماً.", "توقع توقف الإنترنت عن العمل."], ans: 1 },
+            { type: "صح/خطأ", q: "حسب مبدأ 'الملاءمة للغرض'، يجب أن نستخدم نفس أسلوب التقييم وتصميم الدورة لجميع المواد الدراسية لأن الطلاب يحبون التكرار.", opts: ["صح", "خطأ"], ans: 1 },
+            { type: "الفخ الأكبر", q: "الأساسان الكبيران (في 11.3) اللذان تُبنى عليهما جميع خطوات بيتس هما:", opts: ["نظريات التعلم المُختبرة + أفضل الممارسات العملية.", "الذكاء الاصطناعي + الواقع الافتراضي.", "الاعتماد الأكاديمي + البيروقراطية.", "الفصول المقلوبة + منصة LMS."], ans: 0 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startBossFight() {
+            currentQ = 0;
+            score = 0;
+            renderBossQuestion();
+        }
+
+        function renderBossQuestion() {
+            const area = document.getElementById('boss-fight-area');
+            
+            if (currentQ >= bossQuestions.length) {
+                area.innerHTML = `
+                    <div class="text-center py-10 animate-pop-in">
+                        <i class="fa-solid fa-award text-6xl text-build-green mb-4 block"></i>
+                        <h3 class="text-2xl font-black text-arch-900 mb-2">تم تسليم المشروع!</h3>
+                        <p class="text-slate-600 mb-4 font-bold text-lg">نسبة الجودة: ${Math.round((score/bossQuestions.length)*100)}%</p>
+                        <p class="text-sm text-arch-800 mb-6 border border-green-200 p-3 rounded-lg bg-green-50">
+                            أنت الآن مهندس تعليمي معتمد. أثبتّ قدرتك على تصميم بيئة تعلم متكاملة وناجحة بامتياز!
+                        </p>
+                        <button onclick="startBossFight()" class="text-sm font-bold text-slate-700 underline">إعادة الفحص</button>
+                    </div>
+                `;
+                addXP(score * 20 + 100, 'إتمام البناء!');
+                return;
+            }
+
+            const q = bossQuestions[currentQ];
+            let optsHtml = '';
+            q.opts.forEach((opt, idx) => {
+                optsHtml += `<button onclick="submitBossAnswer(${idx})" class="block w-full text-right p-4 mb-3 rounded-lg border-2 border-slate-100 hover:border-build-blue hover:bg-blue-50 font-medium transition-all text-sm shadow-sm">${opt}</button>`;
+            });
+
+            area.innerHTML = `
+                <div class="mb-6 flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400">نقطة الفحص ${currentQ + 1} / ${bossQuestions.length}</span>
+                    <span class="px-2 py-1 bg-slate-100 text-slate-800 rounded text-[10px] font-bold">${q.type}</span>
+                </div>
+                <h4 class="text-lg font-bold text-arch-900 mb-6 leading-relaxed">${q.q}</h4>
+                <div id="opts-container">${optsHtml}</div>
+            `;
+        }
+
+        function submitBossAnswer(idx) {
+            const q = bossQuestions[currentQ];
+            const buttons = document.querySelectorAll('#opts-container button');
+            buttons.forEach(b => b.disabled = true);
+            
+            if (idx === q.ans) {
+                buttons[idx].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                addXP(25, 'جودة ممتازة!');
+                score++;
+            } else {
+                buttons[idx].classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                buttons[q.ans].classList.add('bg-green-100', 'border-green-500'); 
+                addXP(0, 'خطأ في المخطط');
+            }
+            
+            currentQ++;
+            setTimeout(renderBossQuestion, 1200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecallSections();
+            updateUI();
+        });
+    </script>
+</body>
+</html>

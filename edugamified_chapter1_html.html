@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تجربة التعلم الجذري - الفصل الأول</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            400: '#f472b6',
+                            500: '#ec4899',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        @keyframes floatUpText {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-40px) scale(1.2); }
+        }
+        .xp-popup {
+            position: fixed;
+            color: #10b981;
+            font-weight: 900;
+            font-size: 1.2rem;
+            pointer-events: none;
+            z-index: 9999;
+            animation: floatUpText 1.2s ease-out forwards;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Flip Cards */
+        .perspective { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        .flip-card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Nav active state */
+        .nav-item.active {
+            color: #2563eb;
+            transform: translateY(-5px);
+        }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #2563eb;
+            border-radius: 50%;
+        }
+
+        /* Hide sections */
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: popIn 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-200 selection:text-brand-900">
+
+    <!-- Top Gamification Header -->
+    <header class="fixed top-0 left-0 w-full z-50 glass shadow-sm px-4 py-3 flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center text-white shadow-lg font-space font-bold text-lg border-2 border-white">
+                L<span id="userLevel">1</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 text-sm leading-tight">التغيير الجذري</h1>
+                <div class="w-24 h-2 bg-gray-200 rounded-full mt-1 overflow-hidden">
+                    <div id="xpBar" class="h-full bg-brand-500 transition-all duration-500 w-0"></div>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-brand-50 px-3 py-1.5 rounded-full border border-brand-100">
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <span id="userXP" class="font-bold text-brand-700 text-sm font-space">0 XP</span>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="pt-20 px-4 md:px-8 max-w-3xl mx-auto min-h-screen">
+
+        <!-- ==================== TAB 1: STORY JOURNEY ==================== -->
+        <section id="tab-journey" class="view-section active">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-brand-100 text-brand-700 font-bold text-xs mb-3 tracking-wider">الرحلة التعليمية</span>
+                <h2 class="text-3xl font-black text-gray-900 mb-2">رحلة التغيير الجذري</h2>
+                <p class="text-gray-500 text-sm">استكشف القصة، تفاعل مع المحتوى، واجمع النقاط.</p>
+            </div>
+
+            <!-- Stop 1: Knowledge Society -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-16 h-16 bg-blue-50 rounded-bl-full flex items-start justify-end p-3 text-blue-500 opacity-50"><i class="fa-solid fa-1"></i></div>
+                
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🧠</span> 1.1 مجتمع المعرفة
+                </h3>
+                
+                <!-- Memory Hook -->
+                <div class="bg-gradient-to-l from-indigo-50 to-blue-50 rounded-xl p-4 mb-5 border-r-4 border-indigo-500">
+                    <p class="text-xs text-indigo-600 font-bold mb-1"><i class="fa-solid fa-anchor"></i> MEMORY HOOK — مدينة العقول</p>
+                    <p class="text-sm font-medium text-gray-700 italic">"تخيّل أنك تملك مصنعاً ضخماً مليئاً بالآلات، ثم تستيقظ لتكتشف أن أغلى شيء في العالم لم يعد الحديد ولا النفط بل العقول. مصنعك انتهت قيمته!"</p>
+                    <div class="mt-2 text-center bg-indigo-600 text-white text-xs font-bold py-1 px-3 rounded-full inline-block shadow-md">الكلمة المفتاحية: العقل أغلى من العضلات</div>
+                </div>
+
+                <!-- Full Content -->
+                <div class="text-gray-600 text-sm leading-relaxed space-y-3 mb-6">
+                    <p>انتقلنا من الاقتصاد الصناعي (القوة البدنية + الإنتاج المادي) إلى <strong>مجتمع المعرفة</strong>. المعرفة أصبحت المحرك الأساسي للتنمية الاقتصادية وخلق فرص العمل.</p>
+                    <ul class="list-disc list-inside space-y-1 pr-2 text-gray-700">
+                        <li><strong>العامل المعرفي:</strong> يعتمد على الدماغ أكثر من العضلات. لا يقوم بمهام روتينية.</li>
+                        <li>يعمل في شركات صغيرة أو لحسابه الخاص، وطبيعة عمله تتغير باستمرار.</li>
+                        <li>يحتاج الخريجون <strong>مرونة عالية</strong> لوظائف قد لا تكون موجودة وقت دراستهم.</li>
+                    </ul>
+                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-100 mt-2">
+                        <strong class="text-brand-600">📊 أرقام أونتاريو (كندا):</strong> نسبة خريجي الثانوية المكملين للتعليم العالي وصلت إلى <strong>60%</strong>، والحكومة تطمح للوصول إلى <strong>70%</strong> لتعويض فقدان الوظائف التصنيعية.
+                    </div>
+                </div>
+
+                <!-- Active Recall -->
+                <div class="bg-white border-2 border-brand-100 rounded-xl p-4 shadow-sm">
+                    <p class="text-xs text-brand-600 font-bold mb-3"><i class="fa-solid fa-bolt"></i> ACTIVE RECALL (اربح 20 XP)</p>
+                    <p class="text-sm font-bold text-gray-800 mb-3">ما هي النسبة التي تطمح حكومة أونتاريو للوصول إليها في التعليم العالي؟</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="handleRecall(this, false)" class="py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded border border-gray-200 text-sm font-medium transition-colors">50%</button>
+                        <button onclick="handleRecall(this, true)" class="py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded border border-gray-200 text-sm font-medium transition-colors">70%</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stop 2: Digital Skills -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-16 h-16 bg-green-50 rounded-bl-full flex items-start justify-end p-3 text-green-500 opacity-50"><i class="fa-solid fa-2"></i></div>
+                
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🌲</span> 1.2 المهارات الرقمية الخمس
+                </h3>
+                
+                <div class="bg-gradient-to-l from-green-50 to-emerald-50 rounded-xl p-4 mb-5 border-r-4 border-green-500">
+                    <p class="text-xs text-green-600 font-bold mb-1"><i class="fa-solid fa-anchor"></i> MEMORY HOOK — غابة المعلومات</p>
+                    <p class="text-sm font-medium text-gray-700 italic">"أنت مستكشف داخل غابة معلومات ضخمة. بدون بوصلة (المهارات الخمس)، ستضيع إلى الأبد."</p>
+                    <div class="mt-3 flex gap-2 justify-center flex-wrap">
+                        <span class="w-8 h-8 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-sm shadow">إ</span>
+                        <span class="w-8 h-8 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-sm shadow">ت</span>
+                        <span class="w-8 h-8 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-sm shadow">ع</span>
+                        <span class="w-8 h-8 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-sm shadow">ت</span>
+                        <span class="w-8 h-8 rounded-full bg-green-500 text-white font-bold flex items-center justify-center text-sm shadow">ك</span>
+                    </div>
+                    <p class="text-center text-xs mt-2 text-green-700 font-bold">كلمة السر للنجاح: "إِتَعَتَكِ"</p>
+                </div>
+
+                <div class="text-gray-600 text-sm leading-relaxed space-y-3 mb-6">
+                    <div class="space-y-2">
+                        <div class="flex gap-3 items-start bg-gray-50 p-2 rounded">
+                            <span class="font-bold text-green-600">إ</span>
+                            <p><strong>إدارة المعرفة:</strong> العثور على المعلومات، تقييمها، تحليلها. الأستاذ لم يعد المصدر بل "مدرب".</p>
+                        </div>
+                        <div class="flex gap-3 items-start bg-gray-50 p-2 rounded">
+                            <span class="font-bold text-green-600">ت</span>
+                            <p><strong>التواصل الحديث:</strong> التواصل عبر الوسائط الرقمية والشبكات، ليس فقط الكتابة والحديث.</p>
+                        </div>
+                        <div class="flex gap-3 items-start bg-gray-50 p-2 rounded">
+                            <span class="font-bold text-green-600">ع</span>
+                            <p><strong>العمل الجماعي:</strong> العمل الافتراضي في فرق متوزعة جغرافياً باستخدام التكنولوجيا.</p>
+                        </div>
+                        <div class="flex gap-3 items-start bg-gray-50 p-2 rounded">
+                            <span class="font-bold text-green-600">ت</span>
+                            <p><strong>التفكير النقدي:</strong> حل المشكلات وتطبيق المعرفة الأكاديمية في سياقات معقدة واقعية.</p>
+                        </div>
+                        <div class="flex gap-3 items-start bg-gray-50 p-2 rounded">
+                            <span class="font-bold text-green-600">ك</span>
+                            <p><strong>التكامل الرقمي:</strong> اندماج التكنولوجيا في صلب التخصص (مثال: طبيب + ذكاء اصطناعي).</p>
+                        </div>
+                    </div>
+                    <p class="bg-red-50 text-red-700 p-2 rounded text-xs border border-red-100 font-bold mt-2">
+                        ⚠️ تنبيه: هذه المهارات لا تُكتسب بالصدفة! المعرفة = محتوى + مهارات. وتحتاج إلى (ممارسة مستمرة + تغذية راجعة + منهجية).
+                    </p>
+                </div>
+
+                <div class="bg-white border-2 border-brand-100 rounded-xl p-4 shadow-sm">
+                    <p class="text-xs text-brand-600 font-bold mb-3"><i class="fa-solid fa-bolt"></i> ACTIVE RECALL (اربح 20 XP)</p>
+                    <p class="text-sm font-bold text-gray-800 mb-3">أي من التالي يمثل "التكامل الرقمي"؟</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="handleRecall(this, false)" class="text-right py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded border border-gray-200 text-sm font-medium transition-colors">استخدام الواتساب للتواصل مع الفريق</button>
+                        <button onclick="handleRecall(this, true)" class="text-right py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded border border-gray-200 text-sm font-medium transition-colors">استخدام الطبيب للذكاء الاصطناعي لتحليل الصور الطبية</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stop 3: Debate -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-16 h-16 bg-red-50 rounded-bl-full flex items-start justify-end p-3 text-red-500 opacity-50"><i class="fa-solid fa-3"></i></div>
+                
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">⚔️</span> 1.3 الجدل حول سوق العمل
+                </h3>
+                
+                <div class="bg-gradient-to-l from-red-50 to-orange-50 rounded-xl p-4 mb-5 border-r-4 border-red-500 text-center">
+                    <p class="text-xs text-red-600 font-bold mb-2"><i class="fa-solid fa-anchor"></i> MEMORY HOOK — شد الحبل</p>
+                    <div class="flex items-center justify-between bg-white rounded-lg p-2 shadow-sm">
+                        <div class="text-xs font-bold text-blue-600">فريق التعليم<br><span class="font-normal text-gray-500">القيم الفكرية</span></div>
+                        <div class="text-lg font-black text-gray-300">VS</div>
+                        <div class="text-xs font-bold text-orange-600">فريق أصحاب العمل<br><span class="font-normal text-gray-500">مهارات فورية</span></div>
+                    </div>
+                    <p class="text-sm font-bold mt-3 text-gray-700">"التعليم لا يجب أن يتحول لتدريب مهني ضيق"</p>
+                </div>
+
+                <div class="text-gray-600 text-sm leading-relaxed space-y-3 mb-6">
+                    <p>هناك جدل بين من يرى التعليم لتطوير العقل، ومن يراه لخدمة السوق. <strong>موقف بيتس:</strong></p>
+                    <ul class="list-disc list-inside space-y-1 pr-2 text-gray-700">
+                        <li><strong class="text-red-500">الخطر:</strong> تحويل الجامعات لمدارس تدريب مهني. المهارات التقنية لها <strong>"عمر تشغيلي قصير"</strong>.</li>
+                        <li><strong class="text-green-500">الحل:</strong> الهدف لا يتغير، بل يجب أن يكون التعليم أكثر فعالية في تمكين الطلاب من <strong>مهارات التفكير العليا</strong> للتكيف مع أي سوق.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Stop 4: Change vs Continuity -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 relative overflow-hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🏛️</span> 1.4 التغيير مقابل الاستمرارية
+                </h3>
+                
+                <div class="bg-gradient-to-l from-amber-50 to-yellow-50 rounded-xl p-4 mb-5 border-r-4 border-amber-500">
+                    <p class="text-xs text-amber-600 font-bold mb-1"><i class="fa-solid fa-anchor"></i> MEMORY HOOK — أجنحة حديثة لمبنى أثري</p>
+                    <p class="text-sm font-medium text-gray-700 italic">"جامعة تاريخية صمدت ألف عام... التحدي هو إضافة أجنحة تقنية حديثة لها دون هدم أساساتها (الهوية والقيم)."</p>
+                </div>
+
+                <div class="text-gray-600 text-sm leading-relaxed space-y-3 mb-6">
+                    <p>الجامعات تعاني من <strong>الجمود المعماري والمؤسسي</strong>. يجب أن تصبح أكثر مرونة ونفاذية. لكن يجب حماية القيم الجوهرية مثل:</p>
+                    <div class="flex gap-2 mb-2">
+                        <span class="px-2 py-1 bg-gray-100 text-xs font-bold rounded text-gray-700">الحرية الأكاديمية</span>
+                        <span class="px-2 py-1 bg-gray-100 text-xs font-bold rounded text-gray-700">البحث القائم على الأدلة</span>
+                    </div>
+                    <p>الأساتذة يواجهون ضغوطاً: (أعداد + تنوع + تكنولوجيا متغيرة + الحفاظ على الجودة).</p>
+                </div>
+            </div>
+
+            <!-- Stop 5 & 6: Students -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 relative overflow-hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">👥</span> 1.5 & 1.6 تحديات الطلاب
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
+                        <div class="text-xl mb-2">🎓</div>
+                        <h4 class="font-bold text-purple-700 text-sm mb-2">تضخم الأعداد</h4>
+                        <p class="text-xs text-gray-600">المحاضرة التلقينية تعود كحل اقتصادي! مما يقتل التفاعل.<br><strong>الاستراتيجيات الكارثية الـ 3:</strong> عقود مؤقتة رخيصة، مساعدو تدريس غير مدربين (TAs)، زيادة نصاب المعلم وإرهاقه.</p>
+                    </div>
+                    <div class="bg-cyan-50 p-3 rounded-lg border border-cyan-100">
+                        <div class="text-xl mb-2">✈️</div>
+                        <h4 class="font-bold text-cyan-700 text-sm mb-2">تنوع الطلاب (مطار دولي)</h4>
+                        <p class="text-xs text-gray-600">تنوع عرقي/اجتماعي. ظهور "المتعلمون مدى الحياة" (كبار السن)، و"المواطنون الرقميون".<br><strong>الهدف الجديد:</strong> من (فرز النخبة) إلى (ضمان نجاح أكبر عدد).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stop 7: Tech -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8 relative overflow-hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🚀</span> 2 التكنولوجيا من الهامش للمركز
+                </h3>
+                
+                <div class="bg-gradient-to-l from-gray-800 to-gray-900 rounded-xl p-4 mb-5 border-r-4 border-brand-500 text-white">
+                    <p class="text-xs text-brand-400 font-bold mb-1"><i class="fa-solid fa-anchor"></i> MEMORY HOOK — قطار سريع</p>
+                    <p class="text-sm font-medium italic">"لم تعد التكنولوجيا مجرد 'أداة مساعدة' على الهامش، بل اقتحمت المشهد كقطار سريع واستقرت في صميم العملية التعليمية."</p>
+                </div>
+
+                <div class="text-gray-600 text-sm leading-relaxed space-y-3">
+                    <p class="font-bold text-gray-800">الأشكال الأربعة للتكنولوجيا في التعليم:</p>
+                    <ul class="space-y-2">
+                        <li class="bg-gray-50 p-2 rounded">🌐 <strong>تعلم بالإنترنت بالكامل:</strong> ينمو بنسبة 10-20% سنوياً (مقارنة بـ 3% للتقليدي).</li>
+                        <li class="bg-gray-50 p-2 rounded">🔄 <strong>تعلم مدمج (Blended):</strong> دمج الإنترنت لتوفير وقت الفصل للنقاش الحي.</li>
+                        <li class="bg-gray-50 p-2 rounded">📖 <strong>تعليم مفتوح (OER):</strong> كتب ومصادر مجانية (مثل مبادرة بريتش كولومبيا).</li>
+                        <li class="bg-gray-50 p-2 rounded">🏟️ <strong>مقررات MOOCs:</strong> استيعاب أعداد ضخمة جداً بشكل مفتوح.</li>
+                    </ul>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <button onclick="completeJourney()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition-transform hover:scale-105 animate-pulse">
+                        <i class="fa-solid fa-check-circle ml-2"></i> أتممت الرحلة (احصل على 100 XP)
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== TAB 2: MINDMAP ==================== -->
+        <section id="tab-mindmap" class="view-section">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-purple-100 text-purple-700 font-bold text-xs mb-3">الهيكل البصري</span>
+                <h2 class="text-2xl font-black text-gray-900 mb-2">الخريطة الذهنية للفصل</h2>
+            </div>
+            
+            <div class="relative max-w-md mx-auto">
+                <!-- Main Node -->
+                <div class="bg-gray-900 text-white p-4 rounded-xl text-center font-bold shadow-lg z-10 relative mb-8 border-b-4 border-brand-500">
+                    التغيير الجذري في التعليم
+                </div>
+                
+                <!-- Connector Line -->
+                <div class="absolute left-1/2 top-14 bottom-0 w-1 bg-gray-200 transform -translate-x-1/2 -z-10"></div>
+
+                <!-- Nodes -->
+                <div class="space-y-6 relative z-10">
+                    
+                    <div class="flex items-center justify-end w-1/2 pr-6 relative left-1/2 transform translate-x-px">
+                        <div class="w-4 h-4 rounded-full bg-indigo-500 absolute -left-2 top-1/2 transform -translate-y-1/2 border-4 border-white"></div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-full text-sm">
+                            <strong class="text-indigo-600 block mb-1">1. الاقتصاد</strong>
+                            مجتمع المعرفة + العقل بدل العضلات
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-start w-1/2 pl-6 relative">
+                        <div class="w-4 h-4 rounded-full bg-green-500 absolute -right-2 top-1/2 transform -translate-y-1/2 border-4 border-white"></div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-full text-sm">
+                            <strong class="text-green-600 block mb-1">2. المهارات</strong>
+                            إتعتك (إدارة، تواصل، عمل، تفكير، تكامل)
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end w-1/2 pr-6 relative left-1/2 transform translate-x-px">
+                        <div class="w-4 h-4 rounded-full bg-red-500 absolute -left-2 top-1/2 transform -translate-y-1/2 border-4 border-white"></div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-full text-sm">
+                            <strong class="text-red-600 block mb-1">3. التحديات</strong>
+                            سوق العمل، الجمود المؤسسي، التضخم، التنوع
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-start w-1/2 pl-6 relative">
+                        <div class="w-4 h-4 rounded-full bg-brand-500 absolute -right-2 top-1/2 transform -translate-y-1/2 border-4 border-white"></div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-full text-sm">
+                            <strong class="text-brand-600 block mb-1">4. الحلول التكنولوجية</strong>
+                            أونلاين، مدمج، مفتوح، MOOCs
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 mb-6">
+                <button onclick="addXP(10, 'استكشاف الخريطة')" class="text-sm font-bold text-gray-500 hover:text-brand-600">
+                    <i class="fa-solid fa-eye"></i> نظرة سريعة (10 XP)
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FLIP CARDS ==================== -->
+        <section id="tab-cards" class="view-section">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs mb-3">بطاقات الذاكرة</span>
+                <h2 class="text-2xl font-black text-gray-900 mb-2">المراجعة السريعة</h2>
+                <p class="text-gray-500 text-sm">اضغط على البطاقة لقلبها (5 XP لكل بطاقة تقرأها)</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="cards-container">
+                <!-- Cards injected via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: CHALLENGE MODE ==================== -->
+        <section id="tab-challenge" class="view-section">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-red-100 text-red-700 font-bold text-xs mb-3">وضع التحدي</span>
+                <h2 class="text-3xl font-black text-gray-900 mb-2">مواجهة الزعيم 🐉</h2>
+                <p class="text-gray-500 text-sm">أسئلة معقدة ومخادعة مشابهة للامتحان النهائي.</p>
+            </div>
+
+            <div id="quiz-area" class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <!-- Quiz dynamically injected here -->
+                <div class="text-center py-10" id="quiz-intro">
+                    <i class="fa-solid fa-shield-halved text-5xl text-gray-300 mb-4 block"></i>
+                    <h3 class="text-xl font-bold mb-2">هل أنت مستعد؟</h3>
+                    <p class="text-sm text-gray-500 mb-6">7 أسئلة تفصلك عن ختم الفصل الأول.</p>
+                    <button onclick="startQuiz()" class="bg-gray-900 hover:bg-black text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-transform hover:scale-105">
+                        ابدأ التحدي
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 pb-safe z-50">
+        <div class="flex justify-around items-center px-2 py-3 max-w-md mx-auto">
+            <button onclick="switchTab('journey')" id="nav-journey" class="nav-item active flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-all">
+                <i class="fa-solid fa-route text-lg"></i>
+                <span class="text-[10px] font-bold">الرحلة</span>
+            </button>
+            <button onclick="switchTab('mindmap')" id="nav-mindmap" class="nav-item flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-all">
+                <i class="fa-solid fa-sitemap text-lg"></i>
+                <span class="text-[10px] font-bold">الخريطة</span>
+            </button>
+            <button onclick="switchTab('cards')" id="nav-cards" class="nav-item flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-all">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+                <span class="text-[10px] font-bold">البطاقات</span>
+            </button>
+            <button onclick="switchTab('challenge')" id="nav-challenge" class="nav-item flex flex-col items-center gap-1 w-1/4 text-gray-400 transition-all">
+                <i class="fa-solid fa-khanda text-lg"></i>
+                <span class="text-[10px] font-bold">التحدي</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Gamification Scripts -->
+    <script>
+        // --- Gamification Engine ---
+        let xp = 0;
+        let level = 1;
+        let completedJourney = false;
+        
+        function updateUI() {
+            document.getElementById('userXP').innerText = `${xp} XP`;
+            document.getElementById('userLevel').innerText = level;
+            
+            // Calculate progress to next level (100 XP per level)
+            const progress = (xp % 100);
+            document.getElementById('xpBar').style.width = `${progress}%`;
+        }
+
+        function addXP(amount, message, eventObj) {
+            xp += amount;
+            
+            // Level up check
+            if (Math.floor(xp / 100) + 1 > level) {
+                level++;
+                showFloatingText('🎉 مستوى جديد!', window.innerWidth/2, window.innerHeight/2, true);
+            }
+
+            updateUI();
+
+            // Show floating text
+            let x = window.innerWidth / 2;
+            let y = window.innerHeight / 2;
+            
+            if (eventObj && eventObj.clientX) {
+                x = eventObj.clientX;
+                y = eventObj.clientY;
+            } else if (event && event.clientX) {
+                x = event.clientX;
+                y = event.clientY;
+            }
+
+            showFloatingText(`+${amount} XP ${message}`, x, y);
+        }
+
+        function showFloatingText(text, x, y, isLevelUp = false) {
+            const el = document.createElement('div');
+            el.className = 'xp-popup';
+            if (isLevelUp) {
+                el.style.fontSize = '2rem';
+                el.style.color = '#3b82f6';
+            }
+            el.innerText = text;
+            el.style.left = `${x - 40}px`;
+            el.style.top = `${y - 20}px`;
+            document.body.appendChild(el);
+            
+            setTimeout(() => {
+                el.remove();
+            }, 1200);
+        }
+
+        // --- Tab Switching ---
+        function switchTab(tabId) {
+            // Update nav styles
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+
+            // Hide all sections, show target
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            const target = document.getElementById(`tab-${tabId}`);
+            target.classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // --- Active Recall Interactions ---
+        function handleRecall(btn, isCorrect) {
+            if (btn.parentElement.dataset.answered === "true") return;
+            
+            btn.parentElement.dataset.answered = "true";
+            const buttons = btn.parentElement.querySelectorAll('button');
+            
+            buttons.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:bg-gray-100');
+            });
+
+            if (isCorrect) {
+                btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                addXP(20, 'إجابة صحيحة!');
+            } else {
+                btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                addXP(5, 'محاولة جيدة');
+            }
+        }
+
+        function completeJourney() {
+            if(!completedJourney) {
+                completedJourney = true;
+                addXP(100, 'رحلة مكتملة!');
+                event.target.innerHTML = '<i class="fa-solid fa-trophy ml-2"></i> أحسنت! (انتقل للتحدي)';
+                event.target.classList.replace('bg-brand-600', 'bg-green-500');
+                event.target.classList.remove('animate-pulse');
+                
+                setTimeout(() => switchTab('challenge'), 1500);
+            }
+        }
+
+        // --- Flip Cards Data & Generation ---
+        const flashcards = [
+            { q: "ما الفكرة الأساسية التي ينطلق منها بيتس؟", a: "انتقلنا من الاقتصاد الصناعي إلى مجتمع المعرفة.", k: "مجتمع المعرفة" },
+            { q: "ما خصائص العامل المعرفي؟", a: "يعتمد على الدماغ، يعمل بشركات صغيرة، ومرن للتغيير.", k: "الدماغ والمرونة" },
+            { q: "ما هي المهارات الرقمية الخمس؟", a: "إدارة، تواصل، عمل جماعي، تفكير نقدي، تكامل رقمي.", k: "إتعتكِ" },
+            { q: "لماذا يحذر بيتس من التدريب المهني الضيق؟", a: "لأن المهارات التقنية لها 'عمر تشغيلي قصير'. يجب تدريس تفكير عليا.", k: "عمر تشغيلي قصير" },
+            { q: "ما الاستراتيجيات المؤسسية الخاطئة لتضخم الطلاب؟", a: "عقود مؤقتة، مساعدو تدريس (TAs)، زيادة نصاب المعلمين.", k: "الـ 3 كوارث" },
+            { q: "بكم ينمو التعلم عبر الإنترنت مقارنة بالتقليدي؟", a: "أونلاين: 10-20%، تقليدي: 3%.", k: "10-20% vs 3%" },
+        ];
+
+        function initCards() {
+            const container = document.getElementById('cards-container');
+            flashcards.forEach((card, index) => {
+                const html = `
+                <div class="h-48 perspective cursor-pointer flip-card" onclick="flip(this, ${index})">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <!-- Front -->
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col items-center justify-center text-center">
+                            <span class="w-8 h-8 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center font-bold mb-3">${index+1}</span>
+                            <p class="font-bold text-gray-800 text-sm">${card.q}</p>
+                            <p class="text-[10px] text-gray-400 mt-4 absolute bottom-3">اضغط للقلب</p>
+                        </div>
+                        <!-- Back -->
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-brand-600 text-white border border-brand-700 rounded-xl p-5 shadow-sm flex flex-col items-center justify-center text-center">
+                            <p class="font-bold text-sm leading-relaxed">${card.a}</p>
+                            <div class="mt-3 bg-white/20 px-3 py-1 rounded-full text-xs font-bold">${card.k}</div>
+                        </div>
+                    </div>
+                </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        const flippedSet = new Set();
+        function flip(el, index) {
+            el.classList.toggle('flipped');
+            if (!flippedSet.has(index)) {
+                flippedSet.add(index);
+                addXP(5, 'بطاقة جديدة');
+            }
+        }
+
+        // --- Boss Fight (Quiz) ---
+        const quizQuestions = [
+            { q: "ما الفرق الجوهري بين الاقتصاد الصناعي ومجتمع المعرفة وفق بيتس؟", opts: ["الصناعي أفضل لخلق وظائف", "مجتمع المعرفة يعتمد على العقول لا العضلات كمحرك", "لا فرق جوهري"], ans: 1 },
+            { q: "يرى بيتس أن تحويل التعليم إلى تدريب مهني ضيق هو الحل لسوق العمل.", opts: ["صحيح", "خطأ - هذا خطر يحذر منه"], ans: 1 },
+            { q: "ما نسبة خريجي الثانوية المكملين للتعليم العالي في أونتاريو حالياً؟", opts: ["50%", "60%", "70%"], ans: 1 },
+            { q: "أي مما يلي يُعد دليلاً على انتقال التكنولوجيا من الهامش للمركز؟", opts: ["ظهور الهواتف في الفصل", "استخدام السبورة الذكية", "التعلم المدمج و OER و MOOCs"], ans: 2 },
+            { q: "ما هو 'التكامل الرقمي' من مهارات إتعتك؟", opts: ["استخدام وورد", "اندماج التكنولوجيا في صلب التخصص كالطب والذكاء الاصطناعي", "التواصل بالايميل"], ans: 1 }
+        ];
+
+        let currentQ = 0;
+        let quizScore = 0;
+
+        function startQuiz() {
+            currentQ = 0;
+            quizScore = 0;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const area = document.getElementById('quiz-area');
+            if (currentQ >= quizQuestions.length) {
+                area.innerHTML = `
+                    <div class="text-center py-8 animate-pop-in">
+                        <i class="fa-solid fa-crown text-5xl text-yellow-400 mb-4 block"></i>
+                        <h3 class="text-2xl font-black text-gray-900 mb-2">تم القضاء على الزعيم!</h3>
+                        <p class="text-gray-600 mb-4">نتيجتك: ${quizScore} / ${quizQuestions.length}</p>
+                        <button onclick="startQuiz()" class="text-sm font-bold text-brand-600 underline">إعادة التحدي</button>
+                    </div>
+                `;
+                addXP(quizScore * 20 + 50, 'ختم التحدي!');
+                return;
+            }
+
+            const q = quizQuestions[currentQ];
+            let optsHtml = '';
+            q.opts.forEach((opt, i) => {
+                optsHtml += `<button onclick="submitAnswer(${i})" class="block w-full text-right p-4 mb-3 rounded-lg border-2 border-gray-100 hover:border-brand-300 hover:bg-brand-50 font-medium transition-all text-sm">${opt}</button>`;
+            });
+
+            area.innerHTML = `
+                <div class="mb-6 flex justify-between items-center">
+                    <span class="text-xs font-bold text-gray-400">سؤال ${currentQ + 1} من ${quizQuestions.length}</span>
+                    <span class="w-8 h-8 rounded bg-red-100 text-red-600 font-bold flex items-center justify-center text-xs shadow-sm">HP</span>
+                </div>
+                <h4 class="text-lg font-bold text-gray-800 mb-6 leading-relaxed">${q.q}</h4>
+                <div>${optsHtml}</div>
+            `;
+        }
+
+        function submitAnswer(optIndex) {
+            const q = quizQuestions[currentQ];
+            if (optIndex === q.ans) {
+                addXP(15, 'ضربة قاضية!');
+                quizScore++;
+            } else {
+                addXP(0, 'تفاداك الزعيم!');
+            }
+            currentQ++;
+            setTimeout(renderQuestion, 300);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initCards();
+            updateUI();
+        });
+
+    </script>
+</body>
+</html>

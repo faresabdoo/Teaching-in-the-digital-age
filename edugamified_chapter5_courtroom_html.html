@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المحكمة العالمية - الفصل الخامس (قضية MOOCs)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        space: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        court: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            800: '#451a03',
+                            900: '#290f02',
+                        },
+                        gavel: '#b45309', /* ذهبي/خشبي للمطرقة */
+                        xmooc: '#dc2626', /* أحمر للروبوت */
+                        cmooc: '#0ea5e9', /* سماوي للشبكة */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 90px;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px;}
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 10px; }
+        
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(180, 83, 9, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: popIn 0.4s ease-out forwards; }
+
+        @keyframes floatUpText { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-50px) scale(1.3); } }
+        .xp-popup {
+            position: fixed; color: #b45309; font-weight: 900; font-size: 1.3rem; pointer-events: none; z-index: 9999;
+            animation: floatUpText 1.2s ease-out forwards; text-shadow: 0 2px 4px rgba(255,255,255,1);
+        }
+
+        .nav-item.active { color: #b45309; transform: translateY(-4px); }
+        .nav-item.active::after {
+            content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; background: #b45309; border-radius: 50%;
+        }
+
+        .story-box {
+            background: #ffffff; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border-radius: 16px; position: relative; overflow: hidden; border: 1px solid #e2e8f0; border-right: 6px solid #b45309;
+        }
+        
+        .table-wrapper { overflow-x: auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .comparison-table th { background: #290f02; color: #ffffff; font-weight: 800; white-space: nowrap; border:1px solid #451a03;}
+        .comparison-table td { border-bottom: 1px solid #e2e8f0; min-width: 150px; vertical-align: top; border-left:1px solid #e2e8f0; padding:12px;}
+        .comparison-table tr:hover td { background: #fdf8f6; }
+
+        .perspective { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        
+        .court-bg { background: linear-gradient(135deg, #290f02, #451a03); color: white; }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Gamification Header -->
+    <header class="fixed top-0 left-0 w-full z-50 glass-header px-4 py-3 flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-yellow-600 to-gavel flex items-center justify-center text-white shadow-lg font-space font-bold text-lg border-2 border-white">
+                L<span id="userLevel">1</span>
+            </div>
+            <div>
+                <h1 class="font-bold text-court-900 text-sm leading-tight">المحكمة العالمية</h1>
+                <div class="w-24 h-2 bg-slate-200 rounded-full mt-1 overflow-hidden">
+                    <div id="xpBar" class="h-full bg-gavel transition-all duration-500 w-0"></div>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm cursor-pointer" onclick="addXP(5, 'فحص السجلات')">
+            <i class="fa-solid fa-scale-balanced text-gavel"></i>
+            <span id="userXP" class="font-bold text-court-800 text-sm font-space">0 XP</span>
+        </div>
+    </header>
+
+    <main class="pt-20 px-4 md:px-8 max-w-4xl mx-auto min-h-screen">
+
+        <!-- ==================== TAB 1: THE COURTROOM (JOURNEY) ==================== -->
+        <section id="tab-journey" class="view-section active">
+            
+            <div class="text-center mb-10 mt-6">
+                <span class="inline-block px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs mb-3 tracking-wider"><i class="fa-solid fa-gavel"></i> محاكمة القرن</span>
+                <h2 class="text-3xl font-black text-court-900 mb-4 leading-tight">الفصل 5: قضية الـ MOOCs</h2>
+                <div class="bg-court-900 text-white p-4 rounded-xl shadow-lg border-b-4 border-gavel">
+                    <p class="font-bold text-sm mb-1 text-amber-400">سؤال القاضي المحوري:</p>
+                    <p class="text-lg">"هل يمكن لمقرر مجاني على الإنترنت أن يحل محل الجامعة؟"</p>
+                </div>
+            </div>
+
+            <!-- Opening Scene -->
+            <div class="story-box p-6 mb-10 court-bg border-none">
+                <h3 class="text-xl font-bold mb-3 flex items-center gap-2 text-amber-400">
+                    <i class="fa-solid fa-bullhorn text-white"></i> المشهد الافتتاحي: إعلان الطوارئ
+                </h3>
+                <p class="text-slate-200 text-sm leading-relaxed italic mb-4">
+                    "تخيل أنك استيقظت لتجد إعلاناً عالمياً: (تم إغلاق جميع الجامعات. التعليم سيصبح عبر MOOCs فقط). هل هذا خبر جيد أم كارثة؟ تُعقد الآن أكبر محاكمة تعليمية في التاريخ. المتهم هو (MOOCs). الادعاء يقول إنها مجرد فيديوهات واختبارات. الدفاع يقول إنها فتحت أبواب المعرفة للملايين. وأنت.. أنت القاضي 🧑‍⚖️."
+                </p>
+            </div>
+
+            <!-- 5.1 History Time Machine -->
+            <div class="story-box p-6 mb-10 border-slate-800">
+                <h3 class="text-xl font-bold text-court-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">⏳</span> 5.1 آلة الزمن التعليمية (تاريخ MOOCs)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200" onclick="addXP(5, 'تفحص دليل')">
+                        <strong class="text-gavel block mb-2"><i class="fa-solid fa-seedling text-green-600"></i> المحطة الأولى (البذرة) - 2008</strong>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            يظهر <strong>George Siemens</strong> و <strong>Stephen Downes</strong>. يطلقان مقرراً في جامعة مانيتوبا بعنوان <strong>CK08</strong> (Connectivism and Connective Knowledge). هنا ظهر المصطلح لأول مرة.
+                        </p>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-xl border border-amber-200" onclick="addXP(5, 'تفحص دليل')">
+                        <strong class="text-amber-700 block mb-2"><i class="fa-solid fa-explosion text-orange-600"></i> المحطة الثانية (الانفجار) - 2012</strong>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            جامعة <strong>Stanford</strong> تطلق مقررات تجتذب <strong>160,000 طالب</strong>! البذرة تتحول لغابة، وتظهر المنصات الكبرى: <strong>Coursera</strong>, <strong>Udacity</strong>, <strong>edX</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 mt-4" data-section="1">
+                    <p class="text-xs text-court-800 font-bold mb-3"><i class="fa-solid fa-bolt text-yellow-600"></i> استرجاع فوري (أسئلة القاضي)</p>
+                    <div class="space-y-2" id="recall-sec-1"></div>
+                </div>
+            </div>
+
+            <!-- 5.2 The 4 Pillars -->
+            <div class="story-box p-6 mb-10 border-blue-800">
+                <h3 class="text-xl font-bold text-court-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🏛️</span> 5.2 الأعمدة الأربعة لبوابة الـ MOOC
+                </h3>
+                <p class="text-sm text-slate-600 mb-4">يجب أن يقف أي مقرر على هذه الأعمدة الأربعة ليكون MOOC حقيقي:</p>
+
+                <div class="flex flex-col md:flex-row gap-3 text-center text-xs font-bold text-slate-800 mb-4">
+                    <div class="flex-1 bg-blue-50 p-3 rounded-lg border border-blue-200">
+                        <span class="text-2xl block mb-1">🌍</span>
+                        <span class="text-blue-700 text-lg">M</span>assive<br>(ضخم)<br><span class="text-slate-500 font-normal mt-1 block">أعداد هائلة مئات الآلاف (ملعب ممتلئ). تكلفة الإضافة صفر.</span>
+                    </div>
+                    <div class="flex-1 bg-green-50 p-3 rounded-lg border border-green-200 relative">
+                        <span class="text-2xl block mb-1">🔓</span>
+                        <span class="text-green-700 text-lg">O</span>pen<br>(مفتوح)<br><span class="text-slate-500 font-normal mt-1 block">دون شروط دخول.</span>
+                        <div class="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded text-[8px] animate-pulse">فخ!</div>
+                    </div>
+                    <div class="flex-1 bg-purple-50 p-3 rounded-lg border border-purple-200">
+                        <span class="text-2xl block mb-1">💻</span>
+                        <span class="text-purple-700 text-lg">O</span>nline<br>(إنترنت)<br><span class="text-slate-500 font-normal mt-1 block">مرونة تامة زماناً ومكاناً.</span>
+                    </div>
+                    <div class="flex-1 bg-amber-50 p-3 rounded-lg border border-amber-200">
+                        <span class="text-2xl block mb-1">📚</span>
+                        <span class="text-amber-700 text-lg">C</span>ourse<br>(مقرر)<br><span class="text-slate-500 font-normal mt-1 block">له بداية، نهاية، هيكل، وأهداف حقيقية.</span>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 p-3 rounded-lg border border-red-200 text-xs text-red-800 font-medium">
+                    <i class="fa-solid fa-triangle-exclamation"></i> <strong>ملاحظة امتحانية (نقد بيتس):</strong> ينتقد بيتس منصة Coursera بخصوص عمود (Open)؛ فرغم أنها مجانية للوصول، إلا أنها <strong>لا تمنح حقوق إعادة الاستخدام الكاملة</strong> للمحتوى.
+                </div>
+            </div>
+
+            <!-- 5.3 The Great Ring x vs c -->
+            <div class="story-box p-6 mb-10 border-purple-800 relative">
+                <h3 class="text-xl font-bold text-court-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🥊</span> 5.3 حلبة المناظرة (xMOOC ضد cMOOC)
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                    <!-- xMOOC -->
+                    <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+                        <div class="text-center mb-3">
+                            <i class="fa-solid fa-robot text-4xl text-xmooc mb-2"></i>
+                            <h4 class="font-black text-xmooc text-lg">xMOOC (آلة التوزيع)</h4>
+                            <span class="bg-red-200 text-red-900 px-2 py-1 rounded text-[10px] font-bold">x = eXam / Extension</span>
+                        </div>
+                        <ul class="space-y-2 text-xs text-slate-700 list-disc list-inside">
+                            <li><strong>الفلسفة:</strong> سلوكية / موضوعية.</li>
+                            <li><strong>الطريقة:</strong> فيديوهات قصيرة مسجلة، ثم اختبارات.</li>
+                            <li><strong>التقييم:</strong> آلي (MCQ) أو عبر الأقران (Peer Assessment).</li>
+                            <li><strong>انتقاد بيتس:</strong> التقييم الآلي وتفاوت مستوى الأقران يمنع قياس <strong>الإبداع والتفكير النقدي</strong>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- cMOOC -->
+                    <div class="bg-sky-50 p-4 rounded-xl border border-sky-200">
+                        <div class="text-center mb-3">
+                            <i class="fa-solid fa-network-wired text-4xl text-cmooc mb-2"></i>
+                            <h4 class="font-black text-cmooc text-lg">cMOOC (شبكة العنكبوت)</h4>
+                            <span class="bg-sky-200 text-sky-900 px-2 py-1 rounded text-[10px] font-bold">c = Connections</span>
+                        </div>
+                        <ul class="space-y-2 text-xs text-slate-700 list-disc list-inside">
+                            <li><strong>الفلسفة:</strong> الاتصالية (Connectivism).</li>
+                            <li><strong>الطريقة:</strong> المتعلم يبني الشبكة بنفسه. المحتوى ليس مركزياً.</li>
+                            <li><strong>التفاعل:</strong> المشاركون ينتجون المحتوى أيضاً.</li>
+                            <li><strong>الهدف:</strong> بناء مجتمع ممارسة وتفاعل مفتوح واسع النطاق.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 mt-6" data-section="2">
+                    <p class="text-xs text-court-800 font-bold mb-3"><i class="fa-solid fa-bolt text-yellow-600"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-2"></div>
+                </div>
+            </div>
+
+            <!-- 5.4 Hybrids -->
+            <div class="story-box p-6 mb-10 border-teal-600">
+                <h3 class="text-xl font-bold text-court-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🧪</span> 5.4 مختبر النماذج الهجينة
+                </h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1 bg-white border border-slate-200 rounded p-4 text-center">
+                        <span class="text-2xl">🎟️</span>
+                        <h4 class="font-bold text-slate-800 mt-2">SPOC (نسخة VIP)</h4>
+                        <p class="text-xs text-slate-600 mt-1"><strong>S</strong>mall <strong>P</strong>rivate <strong>O</strong>nline <strong>C</strong>ourse<br>تستخدمها جامعة هارفارد لتدريس <strong>نخبة محدودة</strong> من الطلاب باشتراطات.</p>
+                    </div>
+                    <div class="flex-1 bg-white border border-slate-200 rounded p-4 text-center">
+                        <span class="text-2xl">🌉</span>
+                        <h4 class="font-bold text-slate-800 mt-2">bMOOC (الجسر)</h4>
+                        <p class="text-xs text-slate-600 mt-1"><strong>b</strong>lended MOOC<br>يدمج مواد الـ MOOC في التدريس التقليدي داخل الحرم الجامعي المادي.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5.5 & 5.6 Prosecution vs Defense -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                
+                <!-- Defense -->
+                <div class="story-box p-6 border-t-4 border-green-600">
+                    <h3 class="text-lg font-bold text-court-900 mb-3">🧑‍💼 5.5 فريق الدفاع (نقاط القوة)</h3>
+                    <p class="text-xs font-bold text-green-700 bg-green-50 p-2 rounded mb-3">"MOOCs هي أكبر فصل دراسي في العالم!"</p>
+                    <ul class="text-xs text-slate-700 space-y-2 list-disc list-inside">
+                        <li><strong>🌍 محتوى عالمي مجاني:</strong> من جامعات النخبة لجميع البشر.</li>
+                        <li><strong>🏛️ العلامة التجارية:</strong> عززت سمعة الجامعات دولياً.</li>
+                        <li><strong>📊 مختبر ضخم:</strong> قدمت بيانات لتحليلات التعلم (Learning Analytics).</li>
+                    </ul>
+                </div>
+
+                <!-- Prosecution -->
+                <div class="story-box p-6 border-t-4 border-red-600">
+                    <h3 class="text-lg font-bold text-court-900 mb-3">⚠️ 5.6 فريق الادعاء (نقاط الضعف)</h3>
+                    <p class="text-xs font-bold text-red-700 bg-red-50 p-2 rounded mb-3">"إنها مجرد وهم ديمقراطي!"</p>
+                    <ul class="text-xs text-slate-700 space-y-2 list-disc list-inside">
+                        <li><strong>سقوط حر:</strong> معدلات الإكمال أقل من <strong>10%</strong> (100 يبدأون، يكمل أقل من 10).</li>
+                        <li><strong>الأغنياء يزدادون غنى:</strong> <strong>66%</strong> من المستفيدين يحملون بالفعل درجة البكالوريوس!</li>
+                    </ul>
+                    <div class="mt-3 bg-red-100 text-red-900 text-[10px] font-bold p-2 rounded border border-red-300">
+                        <i class="fa-solid fa-bomb"></i> فخ امتحاني: هل حققت MOOCs ديمقراطية التعليم بالكامل للفقراء؟ الإجابة: لا. المستفيد الأكبر هم المتعلمون مسبقاً.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 5.7 & 5.8 Expert Witness & Politics -->
+            <div class="story-box p-6 mb-10 border-t-4 border-indigo-600">
+                <h3 class="text-xl font-bold text-court-900 mb-4 flex items-center gap-2">
+                    <span class="text-2xl">🎤</span> 5.7 شهادة الخبير (النقد البيداغوجي) و 5.8 السياسة
+                </h3>
+                
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 mb-4">
+                    <strong class="text-indigo-800 block mb-2"><i class="fa-solid fa-user-tie"></i> الشاهد: توني بيتس (نقد بيداغوجي)</strong>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        شهادة قاطعة: <strong>xMOOC</strong> يعاني من قيود هيكلية تمنعه من تطوير <strong class="text-red-600">التفكير العالي</strong> أو التعلم التحويلي العميق. <br>
+                        <strong>صورة ذهنية (🤖🎨):</strong> الأتمتة والآلات لا يمكنها تصحيح لوحة فنية أو مقال فلسفي! الأتمتة لا تقيس الإبداع ولا قدرة حل المشكلات المعقدة.
+                    </p>
+                </div>
+
+                <div class="bg-slate-800 text-white p-4 rounded-xl border border-slate-700">
+                    <strong class="text-amber-400 block mb-2"><i class="fa-solid fa-landmark"></i> 5.8 غرفة السياسة والاقتصاد</strong>
+                    <p class="text-xs leading-relaxed">
+                        لماذا هذا الهوس بالـ MOOCs؟ <br>
+                        1. <strong>أزمة 2008 (💰):</strong> حكومات ترغب بخفض تكاليف التعليم العالي بشدة.<br>
+                        2. <strong>وادي السيليكون (🌉):</strong> ريادة الأعمال التي اعتقدت بغرور أن "التكنولوجيا تحل كل شيء، فلنطبقها على التعليم". بيتس يرد: التعليم أكثر تعقيداً!
+                    </p>
+                </div>
+                
+                <div class="bg-slate-100 border border-slate-200 rounded-xl p-4 mt-4" data-section="3">
+                    <p class="text-xs text-court-800 font-bold mb-3"><i class="fa-solid fa-bolt text-yellow-600"></i> استرجاع فوري</p>
+                    <div class="space-y-2" id="recall-sec-3"></div>
+                </div>
+            </div>
+
+            <!-- 5.9 The Verdict -->
+            <div class="story-box p-6 mb-10 border-4 border-gavel">
+                <h3 class="text-2xl font-black text-court-900 mb-4 flex items-center gap-2">
+                    <span class="text-3xl">⚖️</span> 5.9 الحكم النهائي للقاضي
+                </h3>
+                
+                <div class="bg-court-50 p-5 rounded-xl border border-gavel mb-4 text-center">
+                    <p class="text-lg font-bold text-court-900 mb-4">هل MOOCs فاشلة؟ <span class="text-red-600">❌ لا</span></p>
+                    <p class="text-lg font-bold text-court-900 mb-4">هل ستستبدل الجامعات؟ <span class="text-red-600">❌ لا</span></p>
+                    <p class="text-lg font-bold text-court-900 mb-4">هل هي مفيدة؟ <span class="text-green-600">✅ نعم</span></p>
+                    <p class="text-xs font-medium text-slate-600 mt-2">(مفيدة جداً في: التعلم مدى الحياة، التعلم غير الرسمي، التدريب المجتمعي، ومواجهة الأزمات العالمية كالتغير المناخي).</p>
+                </div>
+                
+                <div class="bg-court-900 text-white p-4 rounded-xl text-center shadow-lg">
+                    <h4 class="text-amber-400 font-bold mb-2">الرسالة النهائية لبيتس:</h4>
+                    <p class="text-sm font-medium leading-relaxed">
+                        الـ MOOCs لا تكفي وحدها. تحتاج إلى دعم أكاديمي فردي، اعتماد موثوق، وتصميم تعليمي قوي. <br>
+                        <span class="bg-amber-100 text-court-900 px-2 py-1 rounded inline-block mt-2">المشكلة ليست توزيع المحتوى، بل بناء تعلم حقيقي.</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-center pb-8">
+                <button onclick="switchTab('comparison')" class="bg-gavel hover:bg-amber-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform transition-transform hover:scale-105 animate-pulse">
+                    <i class="fa-solid fa-book-open-reader ml-2"></i> الانتقال لأدلة الإدانة والمقارنة
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: GRAND COMPARISON & TRAPS ==================== -->
+        <section id="tab-comparison" class="view-section">
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-slate-200 text-slate-800 font-bold text-xs mb-3">غرفة الأدلة</span>
+                <h2 class="text-2xl font-black text-court-900 mb-2">المقارنة العملاقة وأفخاخ المحاكمة</h2>
+                <p class="text-slate-500 text-sm">مستند إلزامي ليلة الامتحان للتفريق بين النماذج.</p>
+            </div>
+
+            <!-- Grand Table -->
+            <div class="table-wrapper bg-white border border-slate-300 mb-10">
+                <table class="w-full text-right text-xs comparison-table">
+                    <thead>
+                        <tr>
+                            <th class="p-3 bg-court-900">النموذج</th>
+                            <th class="p-3 bg-court-800">الفلسفة</th>
+                            <th class="p-3 bg-court-900">دور المعلم</th>
+                            <th class="p-3 bg-court-800">دور الطالب</th>
+                            <th class="p-3 bg-court-900">التقييم</th>
+                            <th class="p-3 bg-court-800">المزايا (✅)</th>
+                            <th class="p-3 bg-court-900">العيوب (❌)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-3 font-black bg-red-50 text-xmooc border-r border-slate-300"><i class="fa-solid fa-robot"></i> xMOOC</td>
+                            <td class="p-3 bg-white">موضوعية / سلوكية (نقل معلومات)</td>
+                            <td class="p-3 bg-white">مركز المعرفة، يقدم الفيديو والمهام</td>
+                            <td class="p-3 bg-white">متلقي، مستهلك، يجيب الاختبارات</td>
+                            <td class="p-3 bg-white">اختيار من متعدد (آلي) + تقييم أقران</td>
+                            <td class="p-3 bg-white text-green-600">انتشار هائل، هيكل واضح، تكلفة هامشية منخفضة</td>
+                            <td class="p-3 bg-white text-red-600">لا تفكير نقدي، لا إبداع، تقييم الأقران غير موثوق</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-black bg-sky-50 text-cmooc border-r border-slate-300"><i class="fa-solid fa-network-wired"></i> cMOOC</td>
+                            <td class="p-3 bg-slate-50">اتصالية Connectivism (بناء الشبكة)</td>
+                            <td class="p-3 bg-slate-50">مشارك في الشبكة، ميسر ثانوي</td>
+                            <td class="p-3 bg-slate-50">يبني الشبكة، يتفاعل، ينتج المحتوى</td>
+                            <td class="p-3 bg-slate-50">بناء المعرفة وتطوير المجتمع (غير رسمي)</td>
+                            <td class="p-3 bg-slate-50 text-green-600">تعلم اجتماعي، إنتاج للمعرفة، تفاعل مفتوح</td>
+                            <td class="p-3 bg-slate-50 text-red-600">فوضوي، يصعب تقييمه واعتماده أكاديمياً</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-black bg-amber-50 text-amber-700 border-r border-slate-300"><i class="fa-solid fa-ticket"></i> SPOC</td>
+                            <td class="p-3 bg-white">هجينة / نخبوية</td>
+                            <td class="p-3 bg-white">أستاذ لمجموعة مختارة</td>
+                            <td class="p-3 bg-white">طالب مسجل بشروط</td>
+                            <td class="p-3 bg-white">أكاديمي معتمد (شهادة حقيقية)</td>
+                            <td class="p-3 bg-white text-green-600">جودة عالية، تفاعل قوي، نسبة إكمال عالية</td>
+                            <td class="p-3 bg-white text-red-600">يفقد حرف (M) Massive و (O) Open. ليس للجميع.</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-black bg-teal-50 text-teal-700 border-r border-slate-300"><i class="fa-solid fa-bridge"></i> bMOOC</td>
+                            <td class="p-3 bg-slate-50">المزج (Blended)</td>
+                            <td class="p-3 bg-slate-50">يدمج محتوى الأونلاين بالقاعة</td>
+                            <td class="p-3 bg-slate-50">يدرس أونلاين ويناقش بالحرم الجامعي</td>
+                            <td class="p-3 bg-slate-50">جامعي تقليدي</td>
+                            <td class="p-3 bg-slate-50 text-green-600">يستفيد من جودة MOOC مع دعم الحرم الجامعي</td>
+                            <td class="p-3 bg-slate-50 text-red-600">مرتبط بالمكان المادي (الجامعة)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Exam Traps -->
+            <h3 class="text-lg font-bold mb-4 text-center"><i class="fa-solid fa-bomb text-red-500"></i> أفخاخ الادعاء والدفاع (اضغط لكشف الفخ)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+                
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ النشأة</span>
+                            <p class="font-bold text-slate-800 text-sm">"أول ظهور لمصطلح MOOC كان في جامعة ستانفورد عام 2012."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! الانفجار كان 2012 بستانفورد. لكن الظهور الأول للمصطلح كان 2008 على يد سيمنز وداونز في كندا (مقرر CK08).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ التصنيف</span>
+                            <p class="font-bold text-slate-800 text-sm">"منصات مثل Coursera و edX هي أمثلة واضحة على cMOOCs لأنها تعتمد على الشبكات."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ قاتل! Coursera و edX و Udacity هي منصات <strong>xMOOCs</strong> (سلوكية/فيديوهات)، وليست اتصالية (cMOOCs).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ الديمقراطية</span>
+                            <p class="font-bold text-slate-800 text-sm">"نجحت الـ MOOCs في توفير التعليم الأساسي لفقراء العالم والمحرومين من الجامعات."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ (وهم الديمقراطية). 66% من المسجلين يحملون بكالوريوس بالفعل. الأغنياء معرفياً هم من استفادوا بشكل أساسي.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="h-32 perspective cursor-pointer flip-card" onclick="this.classList.toggle('flipped'); addXP(2, 'كشف فخ')">
+                    <div class="flip-card-inner relative w-full h-full transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-white border border-red-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <span class="text-xs font-bold text-red-500 mb-1">فخ الاستبدال</span>
+                            <p class="font-bold text-slate-800 text-sm">"استنتاج الفصل الخامس هو أن MOOCs ستستبدل الجامعات الحكومية خلال عقد من الزمن."</p>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-red-600 text-white rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
+                            <p class="font-bold text-sm">خطأ! بيتس يؤكد بوضوح: لن تستبدل الجامعات، بل هي مكمل ممتاز للتعلم مدى الحياة والتعلم غير الرسمي.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: FINAL EXAM (BOSS FIGHT) ==================== -->
+        <section id="tab-exam" class="view-section">
+            
+            <div class="text-center mb-8 mt-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-court-100 text-court-900 font-bold text-xs mb-3">حكم القاضي النهائي</span>
+                <h2 class="text-3xl font-black text-court-900 mb-2">الاختبار التجريبي ليلة الامتحان</h2>
+                <p class="text-slate-500 text-sm">خريطة النظام البيئي، ورقة ليلة الامتحان، وتحدي التتويج.</p>
+            </div>
+
+            <!-- Ecosystem Mind Map -->
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-court-200 mb-10 overflow-hidden relative" style="min-height: 280px;">
+                <h3 class="text-center font-bold text-court-900 mb-6">MOOCs Ecosystem Map</h3>
+                
+                <div class="relative w-full flex flex-col items-center">
+                    <div class="border-2 border-gavel bg-court-50 rounded px-4 py-2 font-bold text-court-900 z-10 shadow">MOOCs (المقررات الجماعية المفتوحة)</div>
+                    <div class="w-1 h-6 bg-slate-300"></div>
+                    <div class="w-64 md:w-96 h-1 bg-slate-300"></div>
+                    
+                    <div class="flex justify-between w-full max-w-lg mt-0 relative">
+                        <!-- Left -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-1 h-6 bg-slate-300"></div>
+                            <div class="border-2 border-xmooc text-[11px] p-2 rounded text-center w-24 bg-red-50 text-red-900 font-bold">xMOOC<br>(سلوكي، تلقين، تقييم آلي)</div>
+                        </div>
+                        <!-- Mid -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-1 h-6 bg-slate-300"></div>
+                            <div class="border-2 border-amber-500 text-[11px] p-2 rounded text-center w-24 bg-amber-50 text-amber-900 font-bold">التهجين<br>(SPOC / bMOOC)</div>
+                        </div>
+                        <!-- Right -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-1 h-6 bg-slate-300"></div>
+                            <div class="border-2 border-cmooc text-[11px] p-2 rounded text-center w-24 bg-sky-50 text-sky-900 font-bold">cMOOC<br>(اتصالي، شبكات، مجتمعات)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 30 Ideas / One Page Exam Sheet -->
+            <div class="bg-court-900 text-white rounded-xl p-6 mb-10 shadow-lg border-t-4 border-gavel">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-amber-400">
+                    <i class="fa-solid fa-file-contract"></i> ورقة ليلة الامتحان (أهم 30 فكرة)
+                </h3>
+                <div class="h-64 overflow-y-auto pr-2 space-y-2 text-xs text-slate-200 border-r-2 border-amber-800 pl-4 custom-scrollbar">
+                    <p>1. ظاهرة MOOCs هي الابتكار الأكثر إرباكاً في التعليم العالي الحديث.</p>
+                    <p>2. الظهور الأول للمصطلح عام 2008 على يد Siemens و Downes.</p>
+                    <p>3. أول مقرر كان CK08 (الاتصالية والمعرفة الاتصالية) في كندا.</p>
+                    <p>4. الانفجار العالمي لـ MOOCs حدث عام 2012 من جامعة ستانفورد (160 ألف طالب).</p>
+                    <p>5. الخصائص الأربع: Massive (ضخم)، Open (مفتوح)، Online (إنترنت)، Course (مقرر).</p>
+                    <p>6. نقد بيتس لـ Coursera: مجانية للوصول لكن لا تمنح حقوق إعادة استخدام المحتوى المفتوح.</p>
+                    <p>7. xMOOC (التقليدية): تعتمد على نقل المعلومات والفلسفة السلوكية والموضوعية.</p>
+                    <p>8. xMOOC تعتمد على الفيديو والتقييم الآلي والاختيار من متعدد.</p>
+                    <p>9. عيب xMOOC: تقييم الأقران غير موثوق به.</p>
+                    <p>10. نقد بيتس البيداغوجي لـ xMOOC: الأتمتة تعجز عن قياس الإبداع أو حل المشكلات المعقدة والتفكير النقدي.</p>
+                    <p>11. cMOOC (الاتصالية): التعلم ليس نقلاً، بل بناء شبكة اتصالات بين المشاركين.</p>
+                    <p>12. cMOOC تعتمد على استقلالية المتعلم ومساهمته في خلق المحتوى.</p>
+                    <p>13. Coursera, Udacity, edX كلها منصات xMOOCs.</p>
+                    <p>14. SPOC: مقرر خاص صغير (للنخبة). كسر قواعد Massive و Open.</p>
+                    <p>15. جامعة هارفارد رائدة في استخدام SPOCs داخل الحرم الجامعي.</p>
+                    <p>16. bMOOC: دمج مواد الـ MOOC في تدريس تقليدي (Blended).</p>
+                    <p>17. نقاط قوة MOOCs: محتوى مجاني عالمي، علامة تجارية للجامعات، مختبر تحليلات ضخم.</p>
+                    <p>18. نقاط ضعف MOOCs: معدلات الإكمال الكارثية (أقل من 10%).</p>
+                    <p>19. وهم الديمقراطية: 66% من طلاب MOOCs يحملون درجة بكالوريوس مسبقاً.</p>
+                    <p>20. الدافع السياسي لـ MOOCs: أزمة 2008 الاقتصادية والرغبة بخفض تكاليف التعليم.</p>
+                    <p>21. الدافع التكنولوجي: وادي السيليكون ظن أن التكنولوجيا تحل التعليم تلقائياً.</p>
+                    <p>22. التعليم أكثر تعقيداً من مجرد توزيع محتوى عبر الإنترنت.</p>
+                    <p>23. MOOCs ممتازة لـ: التعلم مدى الحياة، التعلم غير الرسمي، التدريب المجتمعي (أزمات المناخ).</p>
+                    <p>24. MOOCs لا تستطيع استبدال الجامعات (تفتقر للدعم الأكاديمي الفردي والاعتماد).</p>
+                    <p>25. بناء تعليم حقيقي يحتاج تصميماً تعليمياً واعياً وليس فقط فيديوهات.</p>
+                    <p>26. في cMOOC، المعلم ليس المركز، بل هو مشارك في الشبكة.</p>
+                    <p>27. في xMOOC، المعلم والمحتوى المسجل هما المركز.</p>
+                    <p>28. الأغنياء معرفياً هم المستفيد الأكبر من الـ MOOCs الحالية.</p>
+                    <p>29. التكلفة الهامشية لإضافة طالب في MOOC تقترب من الصفر.</p>
+                    <p>30. مستقبل MOOCs هو الاندماج مع التعليم المعتمد والتدريس عن بعد ذي الجودة.</p>
+                </div>
+            </div>
+
+            <!-- Boss Fight Area -->
+            <div id="boss-fight-area" class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                <div class="text-center py-10" id="boss-intro">
+                    <i class="fa-solid fa-gavel text-6xl text-gavel mb-4 block animate-bounce"></i>
+                    <h3 class="text-2xl font-black mb-2 text-court-900">نطق الحكم (الاختبار النهائي)</h3>
+                    <p class="text-sm text-slate-500 mb-6">هل يمكنك التمييز بين الأدلة وإصدار الحكم الصحيح؟</p>
+                    <button onclick="startBossFight()" class="bg-gavel hover:bg-amber-700 text-white font-bold py-3 px-10 rounded-xl shadow-lg transition-transform hover:scale-105">
+                        افتح الجلسة الختامية
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 w-full bg-white border-t border-slate-200 pb-safe z-50">
+        <div class="flex justify-around items-center px-2 py-3 max-w-md mx-auto">
+            <button onclick="switchTab('journey')" id="nav-journey" class="nav-item active flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-landmark-dome text-lg"></i>
+                <span class="text-[10px] font-bold">المحكمة</span>
+            </button>
+            <button onclick="switchTab('comparison')" id="nav-comparison" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                <span class="text-[10px] font-bold">الأدلة</span>
+            </button>
+            <button onclick="switchTab('exam')" id="nav-exam" class="nav-item flex flex-col items-center gap-1 w-1/3 text-slate-400 transition-all">
+                <i class="fa-solid fa-gavel text-lg"></i>
+                <span class="text-[10px] font-bold">الحكم (الامتحان)</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Interactive Scripts -->
+    <script>
+        let xp = 0;
+        let level = 1;
+        
+        function updateUI() {
+            document.getElementById('userXP').innerText = `${xp} XP`;
+            document.getElementById('userLevel').innerText = level;
+            const progress = (xp % 100);
+            document.getElementById('xpBar').style.width = `${progress}%`;
+        }
+
+        function addXP(amount, message) {
+            xp += amount;
+            if (Math.floor(xp / 100) + 1 > level) {
+                level++;
+                showFloatingText('🎉 تمت الترقية!', true);
+            }
+            updateUI();
+            showFloatingText(`+${amount} XP ${message}`);
+        }
+
+        function showFloatingText(text, isLevelUp = false) {
+            const el = document.createElement('div');
+            el.className = 'xp-popup';
+            if (isLevelUp) {
+                el.style.fontSize = '2rem';
+                el.style.color = '#b45309';
+            }
+            el.innerText = text;
+            const x = window.innerWidth / 2 + (Math.random() * 60 - 30);
+            const y = window.innerHeight / 2;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        // Active Recall Data
+        const recallData = {
+            1: [
+                { q: "في أي عام ظهر مصطلح MOOC لأول مرة، ومن وضعه؟", a: "عام 2008، ابتكره ستيفن داونز وجورج سيمنز (لمقرر CK08)." },
+                { q: "متى حدث الانفجار الأكبر للـ MOOCs وأين؟", a: "في عام 2012 بجامعة ستانفورد (160,000 طالب)." },
+                { q: "ما هي المنصات الكبرى التي ظهرت بعد عام 2012؟", a: "Coursera, Udacity, edX." },
+                { q: "ما الفرق بين ظهور 2008 وظهور 2012؟", a: "2008 كان ابتكاراً للمفهوم والاتصالية (cMOOC)، و 2012 كان انتشاراً هائلاً (xMOOC)." }
+            ],
+            2: [
+                { q: "ما هي الكلمات الأربع التي يشير إليها اختصار MOOC؟", a: "Massive (ضخم)، Open (مفتوح)، Online (عبر الإنترنت)، Course (مقرر)." },
+                { q: "كيف يتحقق شرط 'ضخم' (Massive) اقتصادياً؟", a: "التكلفة الهامشية لإضافة طالب جديد تقترب من الصفر، فيتسع لمئات الآلاف." },
+                { q: "ما هو النقد الموجه لمنصة Coursera بخصوص شرط (Open)؟", a: "رغم مجانية الوصول، إلا أنها لا تمنح حقوق إعادة الاستخدام الكاملة للمواد (ليست مفتوحة المصدر تماماً)." },
+                { q: "ما الذي يميز الـ Course عن مجرد 'موارد مفتوحة' (OER)؟", a: "له بداية، نهاية، هيكل تعليمي، وأهداف محددة." }
+            ],
+            3: [
+                { q: "إلى أي فلسفة تستند مقررات xMOOC؟", a: "الفلسفة السلوكية والموضوعية (نقل المعلومات)." },
+                { q: "كيف يتم التقييم في xMOOC؟ وهل هو دقيق؟", a: "تلقائي (خيارات) وتقييم أقران. ينتقده بيتس لصعوبة قياس التفكير النقدي والإبداع وتفاوت الأقران." },
+                { q: "إلى أي نظرية تستند مقررات cMOOC؟", a: "النظرية الاتصالية (Connectivism)." },
+                { q: "من الذي يخلق المحتوى في cMOOC؟", a: "المتعلمون أنفسهم عبر بناء شبكة اتصالات ومشاركة المصادر، وليس الأستاذ فقط." }
+            ]
+        };
+
+        function renderRecallSections() {
+            Object.keys(recallData).forEach(secId => {
+                const container = document.getElementById(`recall-sec-${secId}`);
+                if(!container) return;
+                
+                let html = '';
+                recallData[secId].forEach((item, idx) => {
+                    html += `
+                        <div class="bg-white p-3 rounded shadow-sm border border-slate-100 mb-2 cursor-pointer transition hover:bg-slate-50" onclick="showRecallAnswer(this)">
+                            <div class="text-sm font-bold text-slate-800 flex justify-between items-center">
+                                <span>${idx+1}. ${item.q}</span>
+                                <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                            </div>
+                            <div class="hidden mt-2 pt-2 border-t border-slate-100 text-[13px] text-court-800 font-medium">
+                                <i class="fa-solid fa-gavel mr-1 text-gavel"></i> ${item.a}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        let answeredRecalls = new Set();
+        function showRecallAnswer(el) {
+            const ans = el.querySelector('.hidden');
+            if(ans) {
+                ans.classList.remove('hidden');
+                el.querySelector('.fa-chevron-down').classList.replace('fa-chevron-down', 'fa-chevron-up');
+                if(!answeredRecalls.has(el)) {
+                    answeredRecalls.add(el);
+                    addXP(10, 'دليل مسجل!');
+                }
+            } else {
+                const ansVisible = el.querySelector('.mt-2');
+                ansVisible.classList.add('hidden');
+                el.querySelector('.fa-chevron-up').classList.replace('fa-chevron-up', 'fa-chevron-down');
+            }
+        }
+
+        // --- Boss Fight Quiz Engine ---
+        const bossQuestions = [
+            { type: "اختر", q: "ما هي الخاصية التي يفتقدها xMOOC وتجعله عرضة للنقد البيداغوجي العنيف من توني بيتس؟", opts: ["القدرة على استيعاب أعداد ضخمة", "توفير فيديوهات مسجلة", "تطوير مهارات التفكير العليا وحل المشكلات المعقدة", "التقييم الآلي السريع"], ans: 2 },
+            { type: "صح/خطأ", q: "أثبتت الإحصائيات أن الـ MOOCs حققت ديمقراطية التعليم بالكامل بتوفيرها التعليم العالي للفقراء والمحرومين كأساس.", opts: ["صح", "خطأ"], ans: 1 },
+            { type: "مقارنة مفاهيم", q: "جامعة هارفارد قدمت مقرراً مغلقاً عبر الإنترنت باشتراطات قبول لعدد محدود من الطلاب المتميزين. هذا النموذج يسمى:", opts: ["cMOOC", "xMOOC", "SPOC", "bMOOC"], ans: 2 },
+            { type: "اختر", q: "ظهر مصطلح MOOC لأول مرة في كندا عام 2008 على يد سيمنز وداونز، وكان هذا المقرر يتبع فلسفة:", opts: ["الموضوعية (نقل)", "السلوكية (التعزيز)", "الاتصالية (بناء الشبكة)", "المعرفية (الذاكرة)"], ans: 2 },
+            { type: "صح/خطأ", q: "يُعتبر تقييم الأقران (Peer Assessment) في منصات مثل Coursera حلاً مثالياً وموثوقاً لمشكلة الأعداد الضخمة.", opts: ["صح", "خطأ - يراه بيتس إشكالياً"], ans: 1 },
+            { type: "استنتاج القاضي", q: "حكم الفصل الخامس على MOOCs هو:", opts: ["فاشلة تماماً ويجب إيقافها", "ستستبدل الجامعات الحكومية قريباً", "مفيدة للتعلم غير الرسمي ومدى الحياة، لكنها لا تحل محل الجامعة", "بديل رخيص وكامل للدرجات الأكاديمية"], ans: 2 },
+            { type: "الفخ الأكبر", q: "الدوافع خلف انتشار الـ MOOCs (الهوس بها) شملت:", opts: ["التطور المفاجئ في علوم الدماغ فقط", "أزمة 2008 المالية (لخفض التكاليف) وريادة أعمال وادي السيليكون", "رغبة الطلاب في إلغاء الامتحانات", "مطالبات الأمم المتحدة"], ans: 1 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startBossFight() {
+            currentQ = 0;
+            score = 0;
+            renderBossQuestion();
+        }
+
+        function renderBossQuestion() {
+            const area = document.getElementById('boss-fight-area');
+            
+            if (currentQ >= bossQuestions.length) {
+                area.innerHTML = `
+                    <div class="text-center py-10 animate-pop-in">
+                        <i class="fa-solid fa-scale-balanced text-6xl text-gavel mb-4 block"></i>
+                        <h3 class="text-2xl font-black text-court-900 mb-2">رُفعت الجلسة!</h3>
+                        <p class="text-slate-600 mb-4 font-bold text-lg">نتيجتك: ${score} من ${bossQuestions.length}</p>
+                        <p class="text-sm text-court-800 mb-6 border border-amber-200 p-3 rounded-lg bg-amber-50">
+                            لقد أثبتّ قدرتك على تحليل الأدلة كنخبة القضاة، وأنت مستعد تماماً لاجتياز الامتحان.
+                        </p>
+                        <button onclick="startBossFight()" class="text-sm font-bold text-slate-700 underline">إعادة المداولة</button>
+                    </div>
+                `;
+                addXP(score * 20 + 100, 'إغلاق القضية!');
+                return;
+            }
+
+            const q = bossQuestions[currentQ];
+            let optsHtml = '';
+            q.opts.forEach((opt, idx) => {
+                optsHtml += `<button onclick="submitBossAnswer(${idx})" class="block w-full text-right p-4 mb-3 rounded-lg border-2 border-slate-100 hover:border-gavel hover:bg-amber-50 font-medium transition-all text-sm shadow-sm">${opt}</button>`;
+            });
+
+            area.innerHTML = `
+                <div class="mb-6 flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-400">سؤال ${currentQ + 1} / ${bossQuestions.length}</span>
+                    <span class="px-2 py-1 bg-slate-100 text-slate-800 rounded text-[10px] font-bold">${q.type}</span>
+                </div>
+                <h4 class="text-lg font-bold text-court-900 mb-6 leading-relaxed">${q.q}</h4>
+                <div id="opts-container">${optsHtml}</div>
+            `;
+        }
+
+        function submitBossAnswer(idx) {
+            const q = bossQuestions[currentQ];
+            const buttons = document.querySelectorAll('#opts-container button');
+            buttons.forEach(b => b.disabled = true);
+            
+            if (idx === q.ans) {
+                buttons[idx].classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                addXP(25, 'حكم عادل!');
+                score++;
+            } else {
+                buttons[idx].classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                buttons[q.ans].classList.add('bg-green-100', 'border-green-500'); 
+                addXP(0, 'دليل خاطئ');
+            }
+            
+            currentQ++;
+            setTimeout(renderBossQuestion, 1200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecallSections();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
